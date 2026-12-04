@@ -1,0 +1,158 @@
+@use '../../styles/utilities/mixins' as *;
+
+// Sticky: stays at the top on scroll, on the page colour so content passes beneath.
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-header);
+  padding-block: var(--layout-header-offset) var(--space-16);
+  background-color: var(--color-bg-page);
+}
+
+.inner {
+  @include container;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-20);
+
+  @include mq(md) {
+    grid-template-columns: 1fr auto 1fr;
+  }
+}
+
+.logo {
+  position: relative;
+  z-index: var(--z-overlay);
+  justify-self: start;
+}
+
+.tagline {
+  display: none;
+  @include text(tagline);
+
+  @include mq(lg) {
+    display: block;
+  }
+}
+
+// ── Navigation ───────────────────────────────────────────────
+.nav {
+  justify-self: end;
+
+  @include mq-down(md) {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-overlay) - 1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(var(--layout-header-offset) + var(--space-96)) var(--layout-gutter) var(--space-48);
+    background-color: var(--color-bg-page);
+    visibility: hidden;
+    opacity: 0;
+    @include transition((opacity, visibility), base);
+
+    .header[data-open] & {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+
+  @include mq(md) {
+    grid-column: 3;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+
+  @include mq(md) {
+    flex-direction: row;
+    gap: var(--space-20);
+  }
+
+  // Staggered entrance in the mobile menu.
+  @include mq-down(md) {
+    li {
+      opacity: 0;
+      transform: translateY(var(--motion-distance));
+      @include transition((opacity, transform), slow, out);
+      transition-delay: calc(var(--reveal-index, 0) * var(--duration-stagger));
+    }
+
+    .header[data-open] & li {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+.link {
+  @include text(heading-1);
+  @include draw-underline;
+
+  @include mq(md) {
+    @include text(nav);
+  }
+}
+
+.menuFooter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  @include text(footer);
+
+  @include mq(md) {
+    display: none;
+  }
+}
+
+// ── Toggle ───────────────────────────────────────────────────
+.toggle {
+  @include button-reset;
+  position: relative;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  width: var(--space-48);
+  height: var(--space-48);
+  margin-inline-end: calc(var(--space-12) * -1);
+
+  @include mq(md) {
+    display: none;
+  }
+}
+
+.iconOpen,
+.iconClose {
+  grid-area: 1 / 1;
+  @include transition((opacity, transform), base);
+}
+
+.iconClose {
+  opacity: 0;
+  transform: rotate(-45deg);
+}
+
+.header[data-open] {
+  .iconOpen {
+    opacity: 0;
+    transform: rotate(45deg);
+  }
+
+  .iconClose {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// While the window is resized, no fades: see the script in Header.astro.
+.header[data-resizing] {
+  .nav,
+  .list li {
+    transition: none !important;
+  }
+}

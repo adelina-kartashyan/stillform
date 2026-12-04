@@ -1,0 +1,102 @@
+@use '../../styles/utilities/mixins' as *;
+
+.button {
+  @include button-reset;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-text-primary);
+  text-align: start;
+
+  &:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+}
+
+.label {
+  @include draw-underline;
+}
+
+.icon {
+  @include transition(transform, base, out);
+}
+
+// START A CONVERSATION ↗
+.cta {
+  @include text(footer);
+  text-transform: uppercase;
+
+  @include hover {
+    .label::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .icon {
+      transform: translate(2px, -2px);
+    }
+  }
+}
+
+// → (Figma 22.75px arrow)
+.arrow {
+  padding-block: var(--space-8);
+
+  @include hover {
+    .icon {
+      transform: translateX(var(--space-8));
+    }
+  }
+}
+
+.text {
+  @include text(nav);
+
+  @include hover {
+    .label::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .icon {
+      transform: translateX(var(--space-4));
+    }
+  }
+}
+
+// Filled black: the primary action of a form.
+.solid {
+  justify-content: space-between;
+  gap: var(--space-24);
+  min-height: var(--space-56, 3.5rem);
+  padding: var(--space-16) var(--space-24);
+  color: var(--color-text-inverse);
+  background-color: var(--color-bg-inverse);
+  @include text(nav);
+  transition: background-color var(--duration-fast) var(--easing-standard);
+
+  .label::after {
+    display: none;
+  }
+
+  .icon {
+    color: inherit;
+  }
+
+  @include hover {
+    background-color: color-mix(in srgb, var(--color-bg-inverse) 82%, var(--color-bg-page));
+
+    .icon {
+      transform: translate(2px, -2px);
+    }
+  }
+
+  &:focus-visible {
+    outline-offset: var(--space-4);
+  }
+
+  &:active {
+    transform: scale(0.99);
+  }
+}

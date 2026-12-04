@@ -1,0 +1,113 @@
+---
+/**
+ * Asymmetric project gallery + full-screen lightbox (native <dialog>).
+ * Layouts: full (whole width), large (7 cols), small (4 cols, offset), tall (4 cols, portrait).
+ */
+import { getImage } from 'astro:assets';
+import Icon from '@components/Icon/Icon.astro';
+import Media from '@components/Media/Media.astro';
+import { images, alts } from '@data/images';
+import type { Project } from '@data/projects';
+import styles from './ProjectGallery.module.scss';
+
+interface Props {
+  /**
+   * Gallery items; `figure` numbers the caption "Fig. 01". An item with
+   * `placeholder` (a viewpoint name) and no image renders an "image to come" frame.
+   */
+  items: {
+    image?: Project['gallery'][number]['image'];
+    layout: Project['gallery'][number]['layout'];
+    caption?: string;
+    placeholder?: string;
+    figure?: number;
+  }[];
+  title: string;
+}
+const { items, title } = Astro.props;
+
+// Even grid: every image the same portrait frame; 'full' spans both columns.
+const ratios = { full: '16 / 9', large: '4 / 5', small: '4 / 5', tall: '4 / 5', third: '4 / 5' } as const;
+const sizes = {
+  full: '(min-width: 1920px) 1776px, 100vw',
+  large: '(min-width: 900px) 50vw, 100vw',
+  small: '(min-width: 900px) 50vw, 100vw',
+  tall: '(min-width: 900px) 50vw, 100vw',
+  third: '(min-width: 900px) 33vw, 100vw',
+} as const;
+
+const realItems = items.filter((i) => i.image);
+const full = await Promise.all(
+  realItems.map((item) => getImage({ src: images[item.image!], width: 2400, format: 'webp' }))
+);
+const fullFor = (item: (typeof items)[number]) => full[realItems.indexOf(item)];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class={styles.gallery} aria-label={`${title} gallery`} data-gallery>
+  <ul class={styles.grid} role="list">
+    {
+      items.map((item) => (
+        <li class:list={[styles.item, styles[item.layout]]}>
+          <figure class={styles.figure}>
+            {item.image ? (
+              <button
+                type="button"
+                class={styles.trigger}
+                data-gallery-item
+                data-full={fullFor(item).src}
+                data-alt={alts[item.image]}
+                data-caption={item.caption ?? ''}
+              >
+                <Media src={images[item.image]} alt={alts[item.image]} ratio={ratios[item.layout]} sizes={sizes[item.layout]} />
+                <span class="visually-hidden">Open image {realItems.indexOf(item) + 1} of {realItems.length} in full screen</span>
+                <span class={styles.expand} aria-hidden="true"><Icon name="plus" size="sm" /></span>
+              </button>
+            ) : (
+              <div class={styles.placeholder} style={`aspect-ratio: ${ratios[item.layout]}`}>
+                <span class={styles.placeholderLabel}>
+                  <span>{item.placeholder}</span>
+                  <span class={styles.placeholderNote}>Image to come</span>
+                </span>
+              </div>
+            )}
+            {(item.caption || item.figure) && (
+              <figcaption class={styles.caption}>
+                {item.figure && <span class={styles.figNumber}>Fig. {pad(item.figure)}</span>}
+                {item.caption ?? item.placeholder}
+              </figcaption>
+            )}
+          </figure>
+        </li>
+      ))
+    }
+  </ul>
+
+  <dialog class={styles.dialog} data-gallery-dialog aria-label={`${title} images`}>
+    <div class={styles.dialogInner}>
+      <div class={styles.dialogBar}>
+        <p class={styles.dialogCounter} data-gallery-counter></p>
+        <button type="button" class={styles.dialogButton} data-gallery-close>
+          <Icon name="close" label="Close gallery" />
+        </button>
+      </div>
+      <img class={styles.dialogImage} data-gallery-image alt="" />
+      <div class={styles.dialogBar}>
+        <button type="button" class={styles.dialogButton} data-gallery-prev>
+          <Icon name="arrow-left" label="Previous image" />
+        </button>
+        <p class={styles.dialogCaption} data-gallery-caption></p>
+        <button type="button" class={styles.dialogButton} data-gallery-next>
+          <Icon name="arrow-right" label="Next image" />
+        </button>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  import { initGallery } from '@lib/gallery';
+  import { onPageLoad } from '@lib/motion';
+
+  onPageLoad(() => document.querySelectorAll<HTMLElement>('[data-gallery]').forEach(initGallery));
+</script>

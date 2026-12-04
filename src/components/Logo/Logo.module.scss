@@ -1,0 +1,15 @@
+@use '../../styles/utilities/mixins' as *;
+
+// Height follows the logo text-style size, so it scales with the type tokens.
+.logo {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text-primary);
+}
+
+.mark {
+  display: block;
+  height: calc(var(--font-size-200) * 0.82);
+  width: auto;
+  aspect-ratio: 183 / 17;
+}

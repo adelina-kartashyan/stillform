@@ -1,0 +1,28 @@
+---
+import ContactInvite from '@components/ContactInvite/ContactInvite.astro';
+/**
+ * Work — intro, the featured project (House of Stillness), then all projects
+ * in an offset grid or a ruled list, filtered by category.
+ */
+import FeaturedProject from '@components/FeaturedProject/FeaturedProject.astro';
+import PageIntro from '@components/PageIntro/PageIntro.astro';
+import ProjectGrid from '@components/ProjectGrid/ProjectGrid.astro';
+import { featuredSlug, getProject, ordered, projects, workOrder } from '@data/projects';
+
+const years = projects.map((p) => p.year);
+const range = `${Math.min(...years)}–${Math.max(...years)}`;
+---
+
+<PageIntro
+  label={`Selected works / ${range}`}
+  title={['Selected work,', '2022–2025.']}
+  lead="Houses, retreats, pavilions and a roadside stop across Japan, Europe and North Africa. Filter by type, or switch to the list to see everything at once."
+/>
+<FeaturedProject
+  project={getProject(featuredSlug)}
+  number={workOrder.indexOf(featuredSlug) + 1}
+  total={workOrder.length}
+/>
+<ProjectGrid projects={ordered(workOrder.filter((slug) => slug !== featuredSlug))} startIndex={1} />
+
+<ContactInvite />

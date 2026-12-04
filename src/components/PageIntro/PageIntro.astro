@@ -1,0 +1,32 @@
+---
+/**
+ * Page intro (Figma 21:77 / 21:78 / 21:63 / 21:86):
+ * label, display heading on the left; short rule + lead text on the right.
+ */
+import SectionLabel from '@components/SectionLabel/SectionLabel.astro';
+import styles from './PageIntro.module.scss';
+
+interface Props {
+  label: string;
+  /** Lines of the heading; each item renders on its own line from md up. */
+  title: string[];
+  lead?: string;
+}
+const { label, title, lead } = Astro.props;
+---
+
+<section class={styles.intro} aria-labelledby="page-title">
+  <SectionLabel class={styles.label}>{label}</SectionLabel>
+  <h1 id="page-title" class={styles.title} data-reveal>
+    {title.map((line, i) => <>{i > 0 && <>{' '}<br class={styles.break} /></>}{line}</>)}
+  </h1>
+  {
+    lead && (
+      <div class={styles.aside} data-reveal style="--reveal-index: 2">
+        <span class={styles.rule} aria-hidden="true" />
+        <p class={styles.lead}>{lead}</p>
+      </div>
+    )
+  }
+  <slot />
+</section>

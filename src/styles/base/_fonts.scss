@@ -1,0 +1,23 @@
+// ─────────────────────────────────────────────────────────────
+// Brand fonts used in the Figma file. They are commercial and are
+// not bundled — place licensed .woff2 files in /public/fonts using
+// the file names below (see public/fonts/README.md).
+// Until then the fallback stacks in tokens/tokens.json apply.
+// ─────────────────────────────────────────────────────────────
+
+@mixin face($family, $file, $weight) {
+  @font-face {
+    font-family: $family;
+    src: url('/fonts/#{$file}.woff2') format('woff2');
+    font-weight: $weight;
+    font-style: normal;
+    font-display: swap;
+  }
+}
+
+@include face('Sol Pro', 'SolPro-Medium', 500);
+@include face('Sol Pro', 'SolPro-Black', 900);
+@include face('Geom Graphic', 'GeomGraphic-Regular', 400);
+@include face('Magistral', 'Magistral-Light', 300);
+@include face('Magistral', 'Magistral-Book', 400);
+@include face('Magistral Cond', 'MagistralCond-Book', 400);

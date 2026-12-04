@@ -1,0 +1,122 @@
+---
+/**
+ * Home hero + featured project carousel (Figma 21:3, y 300 → 1450).
+ * Geometry tokens live in the module (--active-w etc.); behaviour in src/lib/carousel.ts.
+ */
+import Icon from '@components/Icon/Icon.astro';
+import Media from '@components/Media/Media.astro';
+import { images, alts, focus } from '@data/images';
+import type { Project } from '@data/projects';
+import { categories, site } from '@data/site';
+import styles from './HeroCarousel.module.scss';
+
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+const n = projects.length;
+const pad = (v: number) => String(v).padStart(2, '0');
+const first = projects[0];
+const [line1, line2] = ['Spaces that hold', 'a feeling'];
+---
+
+<section class={styles.hero} aria-labelledby="hero-title">
+  <div class={styles.intro}>
+    <h1 id="hero-title" class={styles.title}>
+      <span class={styles.line}>{line1}</span>
+      <span class={styles.line}>{line2}</span>
+      <span class="visually-hidden"> — {site.name}, {site.tagline}</span>
+    </h1>
+    <p class={styles.supporting}>{site.supporting}</p>
+    <span class={styles.rule} aria-hidden="true"></span>
+  </div>
+
+  <div
+    class={styles.carousel}
+    data-carousel
+    role="region"
+    aria-roledescription="carousel"
+    aria-label="Featured projects"
+  >
+    <div class={styles.viewport}>
+      <div class={styles.stage} data-carousel-stage>
+        {
+          projects.map((p, i) => (
+            <div
+              class={styles.slide}
+              data-carousel-slide
+              data-w={p.carouselWidth ?? 0.13}
+              data-title={p.title}
+              data-place={`${p.city}, ${p.country}`}
+              data-href={`/work/${p.slug}`}
+              data-category={p.category}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${n}: ${p.title}`}
+            >
+              <a href={`/work/${p.slug}`} class={styles.slideLink} tabindex={i === 0 ? '0' : '-1'}>
+                <Media
+                  src={images[(p.carouselImage ?? p.hero)]}
+                  alt={alts[(p.carouselImage ?? p.hero)]}
+                  focus={focus[(p.carouselImage ?? p.hero)]}
+                  sizes="(min-width: 900px) 40vw, 75vw"
+                  eager={i < 2}
+                  reveal={false}
+                />
+                <span class="visually-hidden">{p.title}</span>
+              </a>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class={styles.meta} data-carousel-meta aria-live="polite" aria-atomic="true">
+        <p class={styles.metaIndex} data-meta-index>01/</p>
+        <p class={styles.metaTitle}>
+          <a href={`/work/${first.slug}`} data-meta-link><span data-meta-title>{first.title}</span></a>
+        </p>
+        <p class={styles.metaPlace} data-meta-place>{first.city}, {first.country}</p>
+      </div>
+    </div>
+
+    <div class={styles.controls}>
+      <p class={styles.hint} aria-hidden="true">Drag to explore</p>
+      <div class={styles.arrows}>
+        <button type="button" class={styles.arrow} data-carousel-prev>
+          <Icon name="arrow-left" label="Previous project" />
+        </button>
+        <span class={styles.arrowLine} aria-hidden="true"></span>
+        <button type="button" class={styles.arrow} data-carousel-next>
+          <Icon name="arrow-right" label="Next project" />
+        </button>
+      </div>
+    </div>
+
+    <div class={styles.footer}>
+      <ul class={styles.categories} role="list" aria-label="Browse work by category">
+        {
+          categories.map((c) => (
+            <li>
+              <a href={`/work?category=${c.value}`} class={styles.category} data-carousel-category={c.value}>
+                {c.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class={styles.progress} style={`--count: ${n}`} data-carousel-progress aria-hidden="true">
+        <span class={styles.progressBar}></span>
+      </div>
+      <p class={styles.counter} data-carousel-counter aria-hidden="true">01/{pad(n)}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initCarousel } from '@lib/carousel';
+  import { onPageLoad } from '@lib/motion';
+
+  onPageLoad(() => {
+    document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(initCarousel);
+  });
+</script>

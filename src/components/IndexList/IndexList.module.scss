@@ -1,0 +1,129 @@
+@use '../../styles/utilities/mixins' as *;
+
+$columns: 4rem 5fr 2fr 3fr 4rem;
+
+.index {
+  @include container;
+  @include section-space;
+}
+
+.filters {
+  margin-block-end: var(--space-48);
+}
+
+.head {
+  display: none;
+
+  @include mq(md) {
+    display: grid;
+    grid-template-columns: $columns;
+    gap: var(--space-24);
+    padding-block-end: var(--space-16);
+    border-block-end: var(--border-width-hairline) solid var(--color-border-strong);
+    @include text(meta);
+  }
+}
+
+.list li[hidden] {
+  display: none;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-4) var(--space-16);
+  padding-block: var(--space-20);
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+  @include transition((padding, opacity), base, out);
+
+  @include mq(md) {
+    grid-template-columns: $columns;
+    align-items: baseline;
+    gap: var(--space-24);
+  }
+
+  @include hover {
+    padding-inline-start: var(--space-16);
+
+    .preview {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+  }
+}
+
+// Dim sibling rows while one is hovered — keeps focus on a single entry.
+.list:hover .row:not(:hover) {
+  @media (hover: hover) and (pointer: fine) {
+    opacity: var(--opacity-muted);
+  }
+}
+
+.num {
+  display: none;
+  @include text(meta);
+
+  @include mq(md) {
+    display: block;
+  }
+}
+
+.title {
+  @include text(label);
+  text-transform: none;
+}
+
+.kind,
+.topic {
+  @include text(meta);
+}
+
+.kind {
+  grid-row: 2;
+
+  @include mq(md) {
+    grid-row: auto;
+  }
+}
+
+.topic {
+  display: none;
+
+  @include mq(md) {
+    display: block;
+  }
+}
+
+.year {
+  @include text(counter);
+  grid-row: 1;
+  grid-column: 2;
+
+  @include mq(md) {
+    grid-row: auto;
+    grid-column: auto;
+    justify-self: end;
+  }
+}
+
+.preview {
+  display: none;
+
+  @include mq(lg) {
+    position: absolute;
+    inset-block-start: 50%;
+    // In the gap after the title, clear of the type, topic and year columns.
+    inset-inline-start: 34%;
+    z-index: var(--z-raised);
+    display: block;
+    width: var(--space-160);
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-50%) scale(0.96);
+    @include transition((opacity, transform), base, out);
+  }
+}

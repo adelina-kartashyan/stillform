@@ -1,0 +1,27 @@
+{
+  "name": "stillform",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "STILLFORM — architecture & spatial design studio website",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro preview",
+    "tokens": "node scripts/build-tokens.mjs",
+    "figma:assets": "node scripts/fetch-figma-assets.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.15.0",
+    "astro-icon": "^1.1.5",
+    "@iconify-json/ph": "^1.2.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "sass": "^1.93.0",
+    "sharp": "^0.34.4",
+    "typescript": "^5.9.0"
+  }
+}

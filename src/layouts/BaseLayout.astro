@@ -1,0 +1,87 @@
+---
+/** Document shell: SEO, global styles, page transitions, header and footer. */
+import '../styles/main.scss';
+import { ClientRouter } from 'astro:transitions';
+import Header from '@components/Header/Header.astro';
+import Footer from '@components/Footer/Footer.astro';
+import { site } from '@data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Absolute or root-relative social preview image. */
+  image?: string;
+  footer?: 'contact' | 'invite';
+  /** Structured data for this page (merged into the JSON-LD graph). */
+  schema?: Record<string, unknown>;
+}
+
+const { title, description = site.description, image, footer = 'invite', schema } = Astro.props;
+const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
+const ogImage = image ? new URL(image, Astro.site ?? site.url) : undefined;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ProfessionalService',
+      '@id': `${site.url}/#studio`,
+      name: site.name,
+      description: site.description,
+      url: site.url,
+      email: site.email,
+      telephone: site.phone,
+      areaServed: 'Worldwide',
+      address: site.studios.map((s) => ({ '@type': 'PostalAddress', addressLocality: s.city, streetAddress: s.lines[0] })),
+      sameAs: site.socials.map((s) => s.href),
+    },
+    ...(schema ? [schema] : []),
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Brand fonts: Sol Pro, Magistral, Magistral Condensed (Adobe Fonts kit kbh6yza) -->
+    <link rel="preconnect" href="https://use.typekit.net" crossorigin />
+    <link rel="preconnect" href="https://p.typekit.net" crossorigin />
+    <link rel="stylesheet" href="https://use.typekit.net/kbh6yza.css" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer variant={footer} />
+
+    <script>
+      import { initReveal, onPageLoad } from '@lib/motion';
+
+      // View-transition swaps replace <html> attributes; restore the JS flag before paint.
+      document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
+      onPageLoad(() => initReveal());
+    </script>
+  </body>
+</html>

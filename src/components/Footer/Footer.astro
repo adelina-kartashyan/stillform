@@ -1,0 +1,65 @@
+---
+/**
+ * Footer — two lines.
+ *
+ *   STILLFORM                                         Work   Studio   Index   Contact
+ *   ─────────────────────────────────────────────────────────────────────────────────
+ *   +44 20 7654 8910   Kyoto · Berlin · London   Instagram  X  © 2026
+ *   └─ contact (left) ─────────────────────┘ └─ studios (middle) ───┘ └─ social + © (right) ┘
+ *
+ *   The black contact band above already asks "Have a project in mind?",
+ *   so the footer only carries navigation and details. `variant` is kept for
+ *   compatibility and no longer changes the output.
+ */
+import Logo from '@components/Logo/Logo.astro';
+import { site } from '@data/site';
+import styles from './Footer.module.scss';
+
+interface Props {
+  variant?: 'contact' | 'invite';
+}
+const { variant: _variant = 'contact' } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class={styles.footer}>
+  <div class={styles.top}>
+    <Logo class={styles.logo} />
+    <span class={styles.spacer} aria-hidden="true"></span>
+    <nav aria-label="Footer" class={styles.navWrap}>
+      <ul class={styles.nav} role="list">
+        {
+          site.nav.map((item) => (
+            <li>
+              <a class={styles.link} href={item.href}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <div class={styles.bottom}>
+    <ul class={styles.group} role="list" aria-label="Contact">
+      <li><a class={styles.link} href={site.phoneHref}>{site.phone}</a></li>
+    </ul>
+
+    <p class:list={[styles.group, styles.cities]}>{site.cities.join(' · ')}</p>
+
+    <ul class:list={[styles.group, styles.end]} role="list">
+      {
+        site.socials.map((s) => (
+          <li>
+            <a href={s.href} class={styles.link} target="_blank" rel="noopener noreferrer">
+              {s.label}
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))
+      }
+      <li class={styles.copy}>© {year}</li>
+    </ul>
+  </div>
+</footer>

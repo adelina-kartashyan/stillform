@@ -1,0 +1,57 @@
+---
+/**
+ * Editorial archive list: number · title · type · topic · year,
+ * filterable by kind, with a small image preview on hover (desktop).
+ */
+import FilterBar from '@components/FilterBar/FilterBar.astro';
+import { images } from '@data/images';
+import { kinds, type Entry } from '@data/archive';
+import { getImage } from 'astro:assets';
+import styles from './IndexList.module.scss';
+
+interface Props {
+  entries: Entry[];
+}
+const { entries } = Astro.props;
+const kindLabel = (k: Entry['kind']) => kinds.find((x) => x.value === k)?.label.replace(/s$/, '') ?? k;
+const pad = (v: number) => String(v).padStart(3, '0');
+
+const previews = await Promise.all(
+  entries.map((e) => (e.image ? getImage({ src: images[e.image], width: 480, format: 'webp' }) : null))
+);
+---
+
+<section class={styles.index} aria-labelledby="archive-list" data-filter-scope data-filter-param="type">
+  <h2 id="archive-list" class="visually-hidden">Archive</h2>
+  <FilterBar label="Filter by type" items={kinds} noun="entries" total={entries.length} class={styles.filters} />
+
+  <div class={styles.head} aria-hidden="true">
+    <span>No.</span><span>Title</span><span>Type</span><span>Topic</span><span>Year</span>
+  </div>
+
+  <ol class={styles.list} role="list">
+    {
+      entries.map((entry, i) => (
+        <li data-filter-item={entry.kind}>
+          <a href={entry.href} class={styles.row}>
+            <span class={styles.num} aria-hidden="true">{pad(entries.length - i)}</span>
+            <span class={styles.title}>{entry.title}</span>
+            <span class={styles.kind}>{kindLabel(entry.kind)}</span>
+            <span class={styles.topic}>{entry.topic}</span>
+            <span class={styles.year}>{entry.year}</span>
+            {previews[i] && (
+              <img class={styles.preview} src={previews[i]!.src} alt="" loading="lazy" decoding="async" width="240" height="300" />
+            )}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<script>
+  import { initFilters } from '@lib/filter';
+  import { onPageLoad } from '@lib/motion';
+
+  onPageLoad(() => initFilters());
+</script>

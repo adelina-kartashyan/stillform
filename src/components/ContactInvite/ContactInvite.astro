@@ -1,0 +1,83 @@
+---
+/**
+ * Contact invitation — full-width black band that closes Home, Studio and
+ * Project pages (the footer follows it directly; the band is the divider).
+ *
+ *   Contact ······················· Kyoto 14:02  Berlin 07:02  London 06:02
+ *   Have a project in mind?          I'm planning a residence / hotel / cultural space
+ *                                    Tell us about your site, your brief or simply an idea.
+ *                                    Start a cultural project →
+ *
+ * The picker rewrites the CTA and its link (/contact?type=…), which
+ * pre-selects the project type on the contact form. Without JS the CTA still
+ * links to /contact with the default type. Logic: src/lib/contact-invite.ts
+ */
+import Icon from '@components/Icon/Icon.astro';
+import type { Category } from '@data/site';
+import { site } from '@data/site';
+import styles from './ContactInvite.module.scss';
+
+interface Props {
+  text?: string;
+  /** Project type selected initially (e.g. the current project's category). */
+  selected?: Category;
+}
+const { text = 'Tell us about the site and what you need. A partner reads every message and replies within two working days.', selected } = Astro.props;
+
+const options = site.invite.planning;
+const ctaText = (type?: string) => (type ? `Start a ${type} project` : 'Start a conversation');
+const ctaHref = (type?: string) => (type ? `/contact?type=${type}` : '/contact');
+---
+
+<section class={styles.band} aria-labelledby="invite-title" data-contact-invite data-contact-band>
+  <div class={styles.inner}>
+    <div class={styles.top} data-reveal>
+      <p class={styles.label}>Contact</p>
+      <p class={styles.clocks} aria-label="Local time in our studios">
+        {
+          site.studios.map((s) => (
+            <span>
+              {s.city} <time class={styles.time} data-tz={s.timeZone}>--:--</time>
+            </span>
+          ))
+        }
+      </p>
+    </div>
+
+    <h2 id="invite-title" class={styles.title} data-reveal style="--reveal-index: 1">{site.invite.question}</h2>
+
+    <div class={styles.aside} data-reveal style="--reveal-index: 2">
+      <div class={styles.pick}>
+        <p class={styles.pickLabel} id="invite-pick-label">I'm planning a</p>
+        <div class={styles.options} role="group" aria-labelledby="invite-pick-label">
+          {
+            options.map((o) => (
+              <button
+                type="button"
+                class={styles.option}
+                data-type={o.value}
+                aria-pressed={o.value === selected ? "true" : "false"}
+              >
+                {o.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <p class={styles.note}>{text}</p>
+      <a href={ctaHref(selected)} class={styles.cta} data-invite-cta>
+        <span class={styles.ctaText} data-invite-cta-text>{ctaText(selected)}</span>
+        <Icon name="arrow-right" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initContactInvite } from '@lib/contact-invite';
+  import { onPageLoad } from '@lib/motion';
+
+  onPageLoad(() => {
+    document.querySelectorAll<HTMLElement>('[data-contact-invite]').forEach(initContactInvite);
+  });
+</script>

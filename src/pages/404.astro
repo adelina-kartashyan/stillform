@@ -1,0 +1,13 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageIntro from '@components/PageIntro/PageIntro.astro';
+import Button from '@components/Button/Button.astro';
+---
+
+<BaseLayout title="Page not found">
+  <PageIntro label="404" title={['This space', 'is still empty.']} lead="The page you were looking for has moved or no longer exists.">
+    <div>
+      <Button href="/work" variant="text" icon="arrow-right">Explore our work</Button>
+    </div>
+  </PageIntro>
+</BaseLayout>

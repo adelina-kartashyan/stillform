@@ -1,0 +1,132 @@
+@use '../../styles/utilities/mixins' as *;
+
+// Two lines: logo + pages, then contact / studios / social, each a clear group.
+// Black, like the contact band: after the band it simply continues it,
+// separated by one hairline divider.
+.footer {
+  @include container;
+  margin-block-start: var(--space-section-md);
+  padding-block: var(--space-16) var(--space-40);
+  color: var(--color-text-inverse);
+  background-color: var(--color-bg-inverse);
+  // Full-bleed background while the content keeps the container edges.
+  box-shadow: 0 0 0 100vmax var(--color-bg-inverse);
+  clip-path: inset(0 -100vmax);
+
+  :focus-visible {
+    outline-color: var(--color-text-inverse);
+  }
+
+  ::selection {
+    background-color: var(--color-text-inverse);
+    color: var(--color-bg-inverse);
+  }
+}
+
+// Both lines share one three-column grid, so left / centre / right line up:
+//   STILLFORM                                   Work  Studio  Index  Contact
+//   ──────────────────────────────────────────────────────────── (full width)
+//   +44 20 7654 8910        Kyoto · Berlin · London        Instagram  X  © 2026
+.top,
+.bottom {
+  display: grid;
+  gap: var(--space-16) var(--layout-gap-md);
+  align-items: center;
+  @include text(nav);
+
+  @include mq(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// ── Line 1 ───────────────────────────────────────────────────
+.top {
+  padding-block: var(--space-40) var(--space-32);
+}
+
+.logo {
+  flex: none;
+  color: inherit;
+  justify-self: start;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-32);
+
+  @include mq(md) {
+    justify-content: flex-end;
+  }
+}
+
+.navWrap {
+  @include mq(md) {
+    grid-column: 2 / -1;
+  }
+
+  @include mq(lg) {
+    grid-column: 3;
+  }
+}
+
+.spacer {
+  display: none;
+
+  @include mq(lg) {
+    display: block;
+  }
+}
+
+// ── Line 2 ───────────────────────────────────────────────────
+// The divider above it runs the full width of the screen.
+.bottom {
+  padding-block-start: var(--space-24);
+  border-block-start: var(--border-width-hairline) solid color-mix(in srgb, var(--color-text-inverse) 25%, transparent);
+  border-image: linear-gradient(
+      color-mix(in srgb, var(--color-text-inverse) 25%, transparent),
+      color-mix(in srgb, var(--color-text-inverse) 25%, transparent)
+    )
+    1 / var(--border-width-hairline) 0 0 0 / 0 100vmax;
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-24);
+}
+
+.cities {
+  @include mq(md) {
+    justify-content: center;
+  }
+}
+
+.end {
+  @include mq(md) {
+    justify-content: flex-end;
+  }
+}
+
+.copy {
+  opacity: 0.6;
+}
+
+.link {
+  @include draw-underline;
+
+  &:hover::after,
+  &:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+// After the black contact band: no gap and no rule; the band flows into the
+// footer and the only divider is the full-width one below the logo.
+// (Pages may render <script> tags after the band, so ignore those.)
+:global(main:has(> [data-contact-band]):not(:has(> [data-contact-band] ~ :not(script)))) + .footer {
+  // Overlap by a pixel so no hairline of page shows at fractional heights.
+  margin-block-start: -1px;
+  padding-block-start: 1px;
+}

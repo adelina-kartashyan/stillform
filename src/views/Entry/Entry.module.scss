@@ -1,0 +1,51 @@
+@use '../../styles/utilities/mixins' as *;
+
+.entry {
+  @include container;
+  @include section-space; // page top below the header
+}
+
+.header {
+  display: grid;
+  gap: var(--space-24);
+  max-width: calc(var(--layout-measure) * 1.8);
+}
+
+.crumb {
+  @include draw-underline;
+}
+
+.title {
+  @include text(display);
+}
+
+.excerpt {
+  @include text(lead);
+}
+
+.image {
+  margin-block-start: var(--space-section-md);
+  max-width: calc(var(--layout-measure) * 1.7);
+  margin-inline-start: auto;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-24);
+  max-width: var(--layout-measure);
+  margin-block-start: var(--space-section-md);
+  margin-inline: auto;
+  @include text(body);
+}
+
+.lead {
+  @include text(lead);
+}
+
+.footer {
+  max-width: var(--layout-measure);
+  margin-block-start: var(--space-80);
+  margin-inline: auto;
+  padding-block-start: var(--space-24);
+  border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+}

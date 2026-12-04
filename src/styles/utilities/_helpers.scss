@@ -1,0 +1,28 @@
+// Global helper classes — kept deliberately small.
+// Component styling lives in each component's *.module.scss.
+@use 'mixins' as *;
+
+.visually-hidden {
+  @include visually-hidden;
+}
+
+.container {
+  @include container;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: var(--space-16);
+  inset-inline-start: var(--space-16);
+  z-index: var(--z-skip);
+  padding: var(--space-12) var(--space-16);
+  background-color: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  @include text(nav);
+  transform: translateY(-200%);
+  @include transition(transform, fast);
+
+  &:focus-visible {
+    transform: translateY(0);
+  }
+}

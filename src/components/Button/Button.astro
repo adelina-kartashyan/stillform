@@ -1,0 +1,59 @@
+---
+/**
+ * Button — the site's text-led actions.
+ *   variant="cta"    START A CONVERSATION ↗   (Figma 21:76)
+ *   variant="arrow"  →  arrow-only link with an accessible label (Figma 21:51, 21:85)
+ *   variant="text"   underline-on-hover text action
+ *   variant="solid"  filled black button (primary form action, e.g. Send inquiry)
+ * Renders <a> when href is given, otherwise <button>.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from '@components/Icon/Icon.astro';
+import type { IconName } from '@lib/tokens';
+import styles from './Button.module.scss';
+
+type Props = {
+  href?: string;
+  variant?: 'cta' | 'arrow' | 'text' | 'solid';
+  icon?: IconName;
+  iconPosition?: 'start' | 'end';
+  label?: string;
+  type?: 'button' | 'submit';
+  class?: string;
+} & Omit<HTMLAttributes<'a'>, 'class'>;
+
+const {
+  href,
+  variant = 'text',
+  icon = variant === 'cta' || variant === 'solid' ? 'arrow-up-right' : variant === 'arrow' ? 'arrow-right' : undefined,
+  iconPosition = 'end',
+  label,
+  type = 'button',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Tag = href ? 'a' : 'button';
+const isExternal = href?.startsWith('http');
+---
+
+<Tag
+  class:list={[styles.button, styles[variant], className]}
+  href={href}
+  type={href ? undefined : type}
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener noreferrer' : undefined}
+  {...rest}
+>
+  {icon && iconPosition === 'start' && <Icon name={icon} class={styles.icon} />}
+  {
+    variant === 'arrow' ? (
+      <span class="visually-hidden">{label}</span>
+    ) : (
+      <span class={styles.label}>
+        <slot>{label}</slot>
+      </span>
+    )
+  }
+  {icon && iconPosition === 'end' && <Icon name={icon} class={styles.icon} />}
+</Tag>

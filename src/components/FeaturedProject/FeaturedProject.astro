@@ -1,0 +1,76 @@
+---
+/**
+ * Featured project — Work page. Same composition as the Home studio section:
+ * the image on the left; the text column is as tall as the image, with the
+ * label at the top and the project grouped at the bottom.
+ *
+ *   ┌───────────────────────────┐        ── Featured project
+ *   │                           │
+ *   │          image            │
+ *   │                           │        House of Stillness
+ *   │                           │        summary …
+ *   │                           │        Type · Location · Year · Status
+ *   └───────────────────────────┘        View project →
+ */
+import Icon from '@components/Icon/Icon.astro';
+import Media from '@components/Media/Media.astro';
+import { images, alts, focus } from '@data/images';
+import type { Project } from '@data/projects';
+import styles from './FeaturedProject.module.scss';
+
+interface Props {
+  project: Project;
+  /** Position in the full list, for the "01 / 09" counter at the right end. */
+  number?: number;
+  total?: number;
+}
+const { project, number = 1, total } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+const href = `/work/${project.slug}`;
+const status = project.facts.find((f) => f.label === 'Status')?.value;
+const facts = [
+  { label: 'Type', value: project.type },
+  { label: 'Location', value: `${project.city}, ${project.country}` },
+  { label: 'Year', value: String(project.year) },
+  ...(status ? [{ label: 'Status', value: status }] : []),
+];
+---
+
+<section class={styles.featured} aria-labelledby="featured-title">
+  <a href={href} class={styles.media} tabindex="-1" aria-hidden="true">
+    <Media
+      src={images[project.hero]}
+      focus={focus[project.hero]}
+      alt={alts[project.hero]}
+      sizes="(min-width: 900px) 52vw, 100vw"
+      eager
+    />
+  </a>
+
+  <div class={styles.text}>
+    <p class={styles.label}>
+      <span class={styles.rule} aria-hidden="true"></span>
+      <span>Featured project</span>
+      {total && <span class={styles.counter}>{pad(number)} / {pad(total)}</span>}
+    </p>
+
+    <div class={styles.body} data-reveal style="--reveal-index: 1">
+      <h2 id="featured-title" class={styles.title}><a href={href}>{project.title}</a></h2>
+      <p class={styles.summary}>{project.summary}</p>
+      <dl class={styles.facts}>
+        {
+          facts.map((f) => (
+            <div class={styles.fact}>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <a href={href} class={styles.link}>
+        <span>View project</span>
+        <Icon name="arrow-right" />
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,112 @@
+---
+/**
+ * Studio introduction — "one building, three views" (Home).
+ *
+ *   text            ┌─────────┐   ┌─────────┐
+ *                   │  ┌──┐ A │   │ detail A│
+ *                   │  └──┘   │   └─────────┘
+ *                   │    ┌─┐B │   ┌─────────┐
+ *                   │    └─┘  │   │ detail B│
+ *                   └─────────┘   └─────────┘
+ *
+ * The tall image is the whole façade; the two images on the right are exact
+ * crops of the same photograph (regions in source fractions). Hovering a detail
+ * draws its callout on the façade, like a drawing callout, and veils the rest.
+ * Callout positions are computed at runtime from the object-fit: cover crop.
+ * Logic: src/lib/studio-detail.ts
+ */
+import Icon from '@components/Icon/Icon.astro';
+import Media from '@components/Media/Media.astro';
+import SectionLabel from '@components/SectionLabel/SectionLabel.astro';
+import { images, alts, type ImageKey } from '@data/images';
+import styles from './StudioDetail.module.scss';
+
+export interface Detail {
+  label: string;
+  caption: string;
+  /** Region of the source photo, as fractions 0–1. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface Props {
+  image: ImageKey;
+  /** Region of the source the façade view is framed on (fractions 0–1): its full
+   *  width is always shown; vertically the view centres on it. */
+  frame: { x: number; y: number; w: number; h: number };
+  details: Detail[];
+}
+
+const { image, frame, details } = Astro.props;
+const src = images[image];
+const sourceRatio = src.width / src.height;
+---
+
+<div class={styles.studio} data-studio-detail>
+  <div class={styles.text} data-reveal>
+    <span class={styles.rule} aria-hidden="true"></span>
+    <SectionLabel>Studio</SectionLabel>
+    <h2 id="studio-title" class={styles.title}>A design studio for enduring spaces</h2>
+    <p class={styles.lead}>We create architecture that is thoughtful and timeless — resolved down to the last detail.</p>
+    <a href="/studio" class={styles.link}>
+      <span class={styles.underline}>About the studio</span>
+      <Icon name="arrow-right" />
+    </a>
+  </div>
+
+  <div class={styles.views}>
+    <figure
+      class={styles.whole}
+      data-reveal="image"
+      data-studio-whole
+      data-ratio={sourceRatio}
+      data-frame={[frame.x, frame.y, frame.w, frame.h].join(',')}
+      style={`--fx: ${frame.x + frame.w / 2}; --fy: ${frame.y + frame.h / 2}`}
+    >
+      <Media src={src} alt={alts[image]} sizes="(min-width: 900px) 30vw, 50vw" reveal={false} class={styles.media} />
+      {
+        details.map((d, i) => (
+          <span class={styles.callout} data-studio-callout={i} data-x={d.x} data-y={d.y} data-w={d.w} data-h={d.h} aria-hidden="true">
+            <span class={styles.calloutMark}>{d.label}</span>
+          </span>
+        ))
+      }
+    </figure>
+
+    {
+      details.map((d, i) => (
+        <figure
+          class={styles.detail}
+          data-reveal="image"
+          data-studio-detail-item={i}
+          style={[
+            `--reveal-index: ${i + 1}`,
+            `--rx: ${d.x}`,
+            `--ry: ${d.y}`,
+            `--rw: ${d.w}`,
+            `--rh: ${d.h}`,
+            `--crop-ratio: ${(d.w * sourceRatio) / d.h}`,
+          ].join('; ')}
+        >
+          <div class={styles.crop}>
+            <Media src={src} alt="" sizes="(min-width: 900px) 70vw, 100vw" reveal={false} class={styles.media} />
+          </div>
+          <figcaption class={styles.caption}>
+            <span class={styles.captionMark}>{d.label}</span> {d.caption}
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { initStudioDetail } from '@lib/studio-detail';
+  import { onPageLoad } from '@lib/motion';
+
+  onPageLoad(() => {
+    document.querySelectorAll<HTMLElement>('[data-studio-detail]').forEach(initStudioDetail);
+  });
+</script>

@@ -1,0 +1,331 @@
+@use '../../styles/utilities/mixins' as *;
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+// ── Mobile first: intro, then a two-column grid ──────────────
+.intro {
+  display: grid;
+  gap: var(--space-12);
+  max-width: 24rem;
+  margin-block-end: var(--space-40);
+}
+
+.title {
+  @include text(heading-section);
+}
+
+.text {
+  margin-block-start: var(--space-8);
+  @include text(body);
+}
+
+.meta {
+  @include text(meta);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+.item {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: var(--ratio);
+  background-color: var(--color-bg-placeholder);
+  @include transition(opacity, slow, in-out);
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.all {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  margin-block-start: var(--space-40);
+  @include text(heading-3);
+}
+
+.allText {
+  @include draw-underline;
+
+  .all:hover &::after,
+  .all:focus-visible &::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+.allCount {
+  font-variant-numeric: tabular-nums;
+}
+
+// ── lg+: composition on a 530 × 500 frame (the content width) ─
+// Below lg the intro needs more room than the frame gives it, so the
+// two-column grid carries on up to tablet-landscape widths.
+@include mq(lg) {
+  .works {
+    position: relative;
+    aspect-ratio: 530 / 500;
+  }
+
+  .intro {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0;
+    width: 27%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .list {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .item,
+  .wide {
+    position: absolute;
+    inset-inline-start: calc(var(--x) * 1%);
+    inset-block-start: calc(var(--y) * 1%);
+    width: calc(var(--w) * 1%);
+    height: calc(var(--h) * 1%);
+    aspect-ratio: auto;
+  }
+
+  // Centred under the middle column.
+  .all {
+    position: absolute;
+    inset-inline-start: 47.75%;
+    inset-block-start: 96%;
+    margin: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+
+// Other projects recede while one is in focus.
+@media (hover: hover) and (pointer: fine) {
+  .list:has(.link:hover) .item:not(:has(.link:hover)) {
+    opacity: 0.5;
+  }
+}
+
+.link {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+
+.media {
+  position: absolute;
+  inset: 0;
+
+  img {
+    object-position: var(--position);
+  }
+
+  .mono & img {
+    filter: grayscale(1);
+  }
+}
+
+// ── Half scheme ──────────────────────────────────────────────
+.link {
+  --cut: 100%;
+}
+
+.scheme {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: inset(0 0 0 var(--cut));
+  background-color: var(--color-bg-page);
+  background-image:
+    linear-gradient(var(--color-border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-border-subtle) 1px, transparent 1px);
+  background-size: var(--space-24) var(--space-24);
+  transition: clip-path var(--duration-slow) var(--easing-in-out);
+
+  // Fallback only: the photo itself, edge-detected into a line drawing.
+  > img {
+    @include media-fill;
+    position: absolute;
+    inset: 0;
+    object-position: var(--position);
+    filter: url(#sf-scheme);
+    mix-blend-mode: multiply;
+    opacity: 0.9;
+  }
+}
+
+// Supplied drawings bring their own paper: no grid, no filter.
+.hasDrawing {
+  background-image: none;
+}
+
+.drawing {
+  position: absolute;
+  inset: 0;
+
+  img {
+    object-position: var(--scheme-position);
+  }
+}
+
+.cut {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--cut);
+  z-index: 1;
+  width: var(--border-width-hairline);
+  background-color: var(--color-border-strong);
+  opacity: 0;
+  transition:
+    inset-inline-start var(--duration-slow) var(--easing-in-out),
+    opacity var(--duration-base) var(--easing-standard);
+}
+
+.mark {
+  position: absolute;
+  inset-inline-start: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--space-24);
+  height: var(--space-24);
+  border: var(--border-width-hairline) solid var(--color-border-strong);
+  border-radius: 50%;
+  background-color: var(--color-bg-page);
+  font-size: 0.625rem;
+  letter-spacing: 0.05em;
+  transform: translateX(-50%);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 100%;
+    inset-block-start: 50%;
+    width: var(--space-12);
+    border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+  }
+}
+
+.markTop {
+  inset-block-start: var(--space-8);
+}
+
+.markBottom {
+  inset-block-end: var(--space-8);
+}
+
+// Project name + "View project" on the image.
+.tag {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: 0;
+  z-index: 2;
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: 50%;
+  padding: var(--space-12) var(--space-16);
+  background-color: var(--color-bg-page);
+  opacity: 0;
+  transform: translateY(var(--space-8));
+  transition:
+    opacity var(--duration-base) var(--easing-standard),
+    transform var(--duration-base) var(--easing-standard);
+}
+
+.tagMeta {
+  @include text(meta);
+}
+
+.tagName {
+  @include text(heading-3);
+}
+
+.tagGo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-block-start: var(--space-4);
+  @include text(nav);
+
+  svg {
+    @include transition(transform, base, out);
+  }
+}
+
+// ── Active state: hover (fine pointers) and keyboard focus ───
+@mixin active {
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover & {
+      @content;
+    }
+  }
+
+  .link:focus-visible & {
+    @content;
+  }
+}
+
+.scheme {
+  @include active {
+    clip-path: inset(0 0 0 50%);
+  }
+}
+
+.cut {
+  @include active {
+    inset-inline-start: 50%;
+    opacity: 1;
+  }
+}
+
+.tag {
+  @include active {
+    opacity: 1;
+    transform: none;
+    transition-delay: 200ms;
+  }
+}
+
+.tagGo svg {
+  @include active {
+    transform: translateX(var(--space-4));
+  }
+}
+
+// Touch screens: the name tag stays visible (no hover).
+@media (hover: none) {
+  .tag {
+    max-width: 100%;
+    opacity: 1;
+    transform: none;
+    padding: var(--space-8) var(--space-12);
+  }
+
+  .tagMeta,
+  .tagGo {
+    display: none;
+  }
+}
+
+@include reduced-motion {
+  .scheme,
+  .cut,
+  .tag,
+  .item {
+    transition-duration: var(--duration-instant);
+  }
+}

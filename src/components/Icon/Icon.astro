@@ -1,0 +1,28 @@
+---
+/**
+ * Icon — Phosphor (Light), inlined as SVG at build time.
+ * Names map through the icon tokens (tokens.json → icon.name).
+ */
+import { Icon as Svg } from 'astro-icon/components';
+import { icons, type IconName } from '@lib/tokens';
+import styles from './Icon.module.scss';
+
+interface Props {
+  name: IconName;
+  size?: 'sm' | 'md' | 'lg';
+  /** Accessible label. Omit for decorative icons (aria-hidden). */
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 'md', label, class: className } = Astro.props;
+---
+
+<Svg
+  name={icons[name]}
+  class:list={[styles.icon, styles[size], className]}
+  aria-hidden={label ? undefined : 'true'}
+  aria-label={label}
+  role={label ? 'img' : undefined}
+  focusable="false"
+/>

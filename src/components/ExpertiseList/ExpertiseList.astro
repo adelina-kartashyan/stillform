@@ -1,0 +1,25 @@
+---
+/** Numbered list of practice areas / principles with fine dividers. */
+import Button from '@components/Button/Button.astro';
+import styles from './ExpertiseList.module.scss';
+
+interface Props {
+  items: { title: string; text: string; href?: string }[];
+  headingLevel?: 'h3' | 'h4';
+}
+const { items, headingLevel: Heading = 'h3' } = Astro.props;
+const pad = (v: number) => String(v).padStart(2, '0');
+---
+
+<ol class={styles.list} role="list">
+  {
+    items.map((item, i) => (
+      <li class={styles.item} data-reveal style={`--reveal-index: ${i % 4}`}>
+        <span class={styles.index} aria-hidden="true">{pad(i + 1)}/</span>
+        <Heading class={styles.title}>{item.title}</Heading>
+        <p class={styles.text}>{item.text}</p>
+        {item.href && <Button href={item.href} variant="arrow" label={`Explore ${item.title.toLowerCase()} work`} class={styles.link} />}
+      </li>
+    ))
+  }
+</ol>

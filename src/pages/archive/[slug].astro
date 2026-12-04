@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import EntryView from '@views/Entry/EntryView.astro';
+import { writingEntries, type Entry } from '@data/archive';
+
+export const getStaticPaths = (() =>
+  writingEntries.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }))) satisfies GetStaticPaths;
+
+interface Props {
+  entry: Entry;
+}
+const { entry } = Astro.props;
+
+const schema = {
+  '@type': 'Article',
+  headline: entry.title,
+  description: entry.excerpt,
+  datePublished: String(entry.year),
+  author: { '@id': 'https://stillform.com/#studio' },
+};
+---
+
+<BaseLayout title={entry.title} description={entry.excerpt} schema={schema}>
+  <EntryView entry={entry} />
+</BaseLayout>

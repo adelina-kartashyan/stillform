@@ -1,0 +1,122 @@
+@use '../../styles/utilities/mixins' as *;
+
+.card {
+  min-width: 0;
+}
+
+.link {
+  display: grid;
+  gap: var(--space-20);
+
+  &:focus-visible {
+    outline-offset: var(--space-8);
+  }
+}
+
+// The slot sets the shape; default is a calm portrait.
+.frame {
+  position: relative;
+  aspect-ratio: var(--card-ratio, 4 / 5);
+  overflow: hidden;
+  background-color: var(--color-bg-placeholder);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+}
+
+// Drawing over the right half, revealed from the centre line outwards.
+.scheme {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path var(--duration-slow) var(--easing-standard);
+}
+
+.schemeMedia {
+  position: absolute;
+  inset: 0;
+}
+
+.cut {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: var(--border-width-hairline);
+  background-color: var(--color-text-primary);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--duration-slow) var(--easing-standard);
+}
+
+// Hover (fine pointers) and keyboard focus show the drawing.
+.link {
+  @include hover {
+    .scheme {
+      clip-path: inset(0 0 0 50%);
+    }
+
+    .cut {
+      transform: scaleY(1);
+    }
+
+    .title::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+
+  &:focus-visible {
+    .scheme {
+      clip-path: inset(0 0 0 50%);
+    }
+
+    .cut {
+      transform: scaleY(1);
+    }
+  }
+}
+
+@include reduced-motion {
+  .scheme,
+  .cut {
+    transition: none;
+  }
+}
+
+// Title with its number at the right end, then type (muted) and place · year.
+.body {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-16);
+}
+
+.number {
+  flex: none;
+  @include text(meta);
+  font-variant-numeric: tabular-nums;
+  opacity: var(--opacity-muted);
+}
+
+.title {
+  justify-self: start;
+  @include text(heading-2);
+  @include draw-underline;
+}
+
+.meta {
+  display: grid;
+  gap: var(--space-4);
+  @include text(meta);
+}
+
+.type {
+  opacity: var(--opacity-muted);
+}

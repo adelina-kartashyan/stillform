@@ -1,0 +1,45 @@
+@use '../../styles/utilities/mixins' as *;
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-16) var(--space-40);
+  padding-block-end: var(--space-20);
+  border-block-end: var(--border-width-regular) solid var(--color-border-subtle);
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-20);
+}
+
+// Figma separators: "residential /  cultural /"
+.item:not(:last-child)::after {
+  content: '/';
+  margin-inline-start: var(--space-20);
+  @include text(filter);
+}
+
+.button {
+  @include button-reset;
+  @include text(filter);
+  @include draw-underline;
+
+  &[aria-pressed='false'] {
+    opacity: var(--opacity-muted);
+    @include transition(opacity, fast);
+  }
+
+  @include hover {
+    opacity: 1;
+  }
+}
+
+.count {
+  display: flex;
+  gap: var(--space-8);
+  @include text(meta);
+}

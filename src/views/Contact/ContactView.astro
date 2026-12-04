@@ -1,0 +1,114 @@
+---
+/** Contact — project inquiry form + studio details. */
+import Button from '@components/Button/Button.astro';
+import ChoiceGroup from '@components/ChoiceGroup/ChoiceGroup.astro';
+import Field from '@components/Field/Field.astro';
+import Icon from '@components/Icon/Icon.astro';
+import PageIntro from '@components/PageIntro/PageIntro.astro';
+import SectionLabel from '@components/SectionLabel/SectionLabel.astro';
+import { categories, site } from '@data/site';
+import styles from './Contact.module.scss';
+
+const projectTypes = [...categories, { value: 'other', label: 'Other' }];
+---
+
+<PageIntro
+  label="Contact"
+  title={['Tell us about', 'your site.']}
+  lead="Every project starts with a conversation. Share the site, the brief or simply an idea: a partner reads every message and replies within two working days."
+/>
+
+<div class={styles.layout}>
+  <form class={styles.form} method="post" action={site.formAction} data-contact-form aria-labelledby="form-title">
+    <h2 id="form-title" class="visually-hidden">Project inquiry</h2>
+
+    <ChoiceGroup
+      name="projectType"
+      legend="Project type"
+      options={projectTypes}
+      required
+      message="Please choose a project type."
+    />
+
+    <div class={styles.row}>
+      <Field name="name" label="Name" autocomplete="name" required message="Please enter your name." />
+      <Field name="email" label="Email" type="email" autocomplete="email" required message="Please enter a valid email address." />
+    </div>
+    <div class={styles.row}>
+      <Field name="organisation" label="Organisation" autocomplete="organization" />
+      <Field name="location" label="Project location" hint="City and country" />
+    </div>
+    <Field
+      name="message"
+      label="About the project"
+      type="textarea"
+      required
+      hint="Site, scale, timeline — whatever you know so far."
+      message="Please tell us a little about the project."
+    />
+
+    <label class={styles.consent}>
+      <input type="checkbox" name="consent" required data-message="Please agree so we can reply to you." />
+      <span>I agree to STILLFORM storing these details to respond to my inquiry.</span>
+    </label>
+    <p class={styles.consentError} data-error-for="consent" aria-live="polite"></p>
+
+    <div class={styles.submit}>
+      <Button type="submit" variant="solid">Send inquiry</Button>
+      <p class={styles.status} data-form-status role="status" aria-live="polite"></p>
+    </div>
+  </form>
+
+  <aside class={styles.aside} aria-label="Studio contact details">
+    <div class={styles.group}>
+      <SectionLabel as="h2">What happens next</SectionLabel>
+      <ol class={styles.next} role="list">
+        <li>We reply within two working days.</li>
+        <li>A first conversation, by call or in one of our studios.</li>
+        <li>A visit to your site, at the time of day it matters most.</li>
+      </ol>
+    </div>
+
+    <div class={styles.group}>
+      <SectionLabel as="h2">General</SectionLabel>
+      <a class={styles.link} href={`mailto:${site.email}`}>{site.email}</a>
+      <a class={styles.link} href={site.phoneHref}>{site.phone}</a>
+    </div>
+
+    {
+      site.studios.map((s) => (
+        <div class={styles.group}>
+          <SectionLabel as="h2">{s.city}</SectionLabel>
+          <address class={styles.address}>
+            {s.lines.map((line) => <span>{line}</span>)}
+          </address>
+        </div>
+      ))
+    }
+
+    <div class={styles.group}>
+      <SectionLabel as="h2">Follow</SectionLabel>
+      <ul class={styles.socials} role="list">
+        {
+          site.socials.map((s) => (
+            <li>
+              <a href={s.href} class={styles.social} target="_blank" rel="noopener noreferrer">
+                <Icon name={s.icon} size="sm" />
+                <span>{s.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+  import { initContactForm } from '@lib/contact-form';
+  import { onPageLoad } from '@lib/motion';
+
+  onPageLoad(() => {
+    document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach(initContactForm);
+  });
+</script>

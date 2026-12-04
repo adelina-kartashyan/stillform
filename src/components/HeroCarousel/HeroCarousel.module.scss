@@ -1,0 +1,310 @@
+@use '../../styles/utilities/mixins' as *;
+
+.hero {
+  @include container;
+  @include section-space; // page top below the header
+}
+
+// ── Intro ────────────────────────────────────────────────────
+.intro {
+  display: grid;
+  gap: var(--space-48);
+  margin-block-end: var(--space-48);
+}
+
+.title {
+  @include text(display);
+}
+
+// One line under the headline: what the studio does, and where.
+.supporting {
+  max-width: 34ch;
+  margin-block-start: calc(var(--space-24) - var(--space-48));
+  @include text(body);
+  font-size: var(--font-size-300);
+  line-height: var(--font-line-height-snug, 1.35);
+  letter-spacing: 0;
+  opacity: 0.72;
+}
+
+
+.line {
+  display: block;
+}
+
+.rule {
+  @include rule(var(--space-96));
+}
+
+// ── Stage geometry (fractions of the stage width) ────────────
+// Desktop values from Figma 21:3: active slide 544 × 653 of a 1459px stage,
+// side slides 416px tall, offset 165px from the top.
+.viewport {
+  --duration-pageturn: 1100ms;
+  --slide-dim: 0.55;
+  --active-w: 0.72;
+  --small-scale: 1.6;
+  --small-h: 0.638;
+  --small-top: 0.253;
+  --gap-sm: 0.02;
+  --gap-lg: 0.04;
+  --stage-ratio: 1.157;
+
+  position: relative;
+
+  @include mq(md) {
+    --active-w: 0.373;
+    --small-scale: 1;
+    --gap-sm: 0.011;
+    --gap-lg: 0.027;
+    --stage-ratio: 1459 / 653;
+  }
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--stage-ratio);
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+
+  &:global(.is-dragging) {
+    cursor: grabbing;
+  }
+
+  // No-JS fallback: a plain horizontal scroller.
+  .carousel:not(:global(.is-ready)) & {
+    display: flex;
+    gap: var(--space-16);
+    overflow-x: auto;
+    aspect-ratio: auto;
+    scroll-snap-type: x mandatory;
+    cursor: auto;
+  }
+}
+
+.slide {
+  position: absolute;
+  left: calc(var(--x, 0) * 100%);
+  top: calc(var(--top, 0) * 100%);
+  width: calc(var(--w, 0.2) * 100%);
+  height: calc(var(--h, 1) * 100%);
+  transform: translateX(var(--drag, 0px));
+  transition-property: left, top, width, height, opacity;
+  transition-duration: var(--duration-slow);
+  transition-timing-function: var(--easing-in-out);
+
+  .stage:global(.is-dragging) & {
+    transition-property: left, top, width, height;
+  }
+
+  &:global(.is-jumping) {
+    transition: none;
+  }
+
+  // Slide wrapping from one end to the other: hidden while it moves.
+  &:global(.is-hidden) {
+    opacity: 0 !important;
+  }
+
+  // Side slides recede so the active project leads.
+  &:not(:global(.is-active)) {
+    cursor: pointer;
+    opacity: var(--slide-dim);
+  }
+
+  @include reduced-motion {
+    transition-duration: var(--duration-instant);
+  }
+
+  .carousel:not(:global(.is-ready)) & {
+    position: relative;
+    inset: auto;
+    opacity: 1;
+    flex: 0 0 70%;
+    height: auto;
+    aspect-ratio: 544 / 653;
+    scroll-snap-align: center;
+  }
+}
+
+.slideLink {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  backface-visibility: hidden;
+
+  // Shade that sweeps across the page as it turns.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(90deg, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0) 55%);
+  }
+
+  // Paper page-turn when this slide becomes the active one (click, arrows, drag).
+  .slide:global(.is-turning) & {
+    animation: sf-pageturn var(--duration-pageturn) var(--easing-in-out) both;
+
+    &::after {
+      animation: sf-pageshade var(--duration-pageturn) var(--easing-in-out) both;
+    }
+  }
+}
+
+@keyframes sf-pageturn {
+  0% {
+    transform: perspective(1400px) rotateY(-88deg) skewY(-2deg);
+  }
+  60% {
+    transform: perspective(1400px) rotateY(8deg) skewY(0.5deg);
+  }
+  100% {
+    transform: perspective(1400px) rotateY(0deg);
+  }
+}
+
+@keyframes sf-pageshade {
+  0% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+// ── Active project metadata ──────────────────────────────────
+.meta {
+  display: grid;
+  gap: var(--space-8);
+  margin-block-start: var(--space-24);
+
+  @include mq(md) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc((0.5 + var(--active-w) / 2 + var(--gap-lg)) * 100%);
+    margin: 0;
+  }
+}
+
+.metaIndex,
+.metaTitle {
+  @include text(label);
+}
+
+.metaTitle a {
+  @include draw-underline;
+}
+
+.metaPlace {
+  margin-block-start: var(--space-8);
+  @include text(meta);
+}
+
+// ── Controls ("drag to explore ← —— →") ──────────────────────
+.controls {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  margin-block-start: var(--space-40);
+}
+
+.hint {
+  @include text(caption);
+}
+
+.arrows {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.arrow {
+  @include button-reset;
+  display: grid;
+  place-items: center;
+  width: var(--space-48);
+  height: var(--space-48);
+
+  svg {
+    @include transition(transform, base, out);
+  }
+
+  @include hover {
+    svg {
+      transform: translateX(var(--space-4));
+    }
+  }
+
+  &:first-child:hover svg {
+    transform: translateX(calc(var(--space-4) * -1));
+  }
+}
+
+.arrowLine {
+  @include rule(var(--space-160));
+}
+
+// ── Footer row (categories · progress · counter) ─────────────
+.footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-24) var(--space-32);
+  margin-block-start: var(--space-64);
+
+  @include mq(md) {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-20);
+  grid-column: 1 / -1;
+
+  @include mq(md) {
+    grid-column: auto;
+  }
+
+  li:not(:last-child)::after {
+    content: ' /';
+    @include text(tagline);
+  }
+}
+
+.category {
+  @include text(tagline);
+  @include draw-underline;
+}
+
+// Figma 21:55 (track) + 21:56 (indicator).
+.progress {
+  position: relative;
+  height: var(--border-width-regular);
+  background-color: var(--color-border-subtle);
+  overflow: hidden;
+}
+
+.progressBar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: calc(100% / var(--count));
+  background-color: var(--color-border-strong);
+  transform: translateX(calc(var(--index, 0) * 100%));
+  @include transition(transform, slow, in-out);
+}
+
+.counter {
+  @include text(caption);
+}

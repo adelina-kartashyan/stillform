@@ -1,0 +1,182 @@
+@use '../../styles/utilities/mixins' as *;
+
+.images {
+  @include container;
+  @include section-space;
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: var(--layout-gap-md);
+  align-items: end;
+}
+
+.philosophy,
+.split {
+  @include container;
+  @include section-space;
+  display: grid;
+  gap: var(--space-24) var(--layout-gap-md);
+
+  @include mq(md) {
+    grid-template-columns: 4fr 8fr;
+  }
+}
+
+.statement {
+  @include text(heading-1);
+}
+
+.prose {
+  display: grid;
+  gap: var(--space-24);
+  max-width: var(--layout-measure);
+  @include text(body);
+
+  @include mq(md) {
+    grid-column: 2;
+  }
+}
+
+.block {
+  @include container;
+  @include section-space;
+}
+
+.blockLabel {
+  margin-block-end: var(--space-32);
+}
+
+// ── Approach ─────────────────────────────────────────────────
+.steps {
+  display: grid;
+  gap: var(--space-32) var(--layout-gap-md);
+  border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+  padding-block-start: var(--space-32);
+
+  @include mq(md) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.step {
+  display: grid;
+  align-content: start;
+  gap: var(--space-12);
+}
+
+.stepIndex {
+  @include text(counter);
+}
+
+.stepTitle {
+  @include text(heading-2);
+}
+
+.stepText {
+  @include text(body);
+}
+
+// ── Services ─────────────────────────────────────────────────
+.services {
+  display: grid;
+  border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+
+  @include mq(md) {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--layout-gap-md);
+  }
+
+  li {
+    padding-block: var(--space-20);
+    border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+    @include text(label);
+  }
+}
+
+// ── Info ─────────────────────────────────────────────────────
+.info {
+  display: grid;
+  gap: var(--space-48);
+
+  @include mq(md) {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--layout-gap-md);
+  }
+}
+
+.studios {
+  display: grid;
+  gap: var(--space-32);
+}
+
+.city {
+  margin-block-end: var(--space-8);
+  @include text(label);
+}
+
+.address {
+  display: grid;
+  font-style: normal;
+  @include text(body);
+}
+
+// ── Team ─────────────────────────────────────────────────────
+.team {
+  border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+}
+
+.member {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-4) var(--space-24);
+  padding-block: var(--space-20);
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+
+  @include mq(md) {
+    grid-template-columns: 5fr 4fr 2fr;
+    align-items: baseline;
+  }
+}
+
+.memberName {
+  @include text(label);
+  text-transform: none;
+}
+
+.memberRole {
+  grid-row: 2;
+  @include text(meta);
+
+  @include mq(md) {
+    grid-row: auto;
+  }
+}
+
+.memberCity {
+  grid-row: 1;
+  grid-column: 2;
+  @include text(meta);
+
+  @include mq(md) {
+    grid-row: auto;
+    grid-column: auto;
+    justify-self: end;
+  }
+}
+
+.imageWide,
+.imageTall {
+  min-width: 0;
+}
+
+.serviceTitle {
+  display: block;
+}
+
+.serviceText {
+  display: block;
+  margin-block-start: var(--space-4);
+  @include text(body);
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 0.68;
+}

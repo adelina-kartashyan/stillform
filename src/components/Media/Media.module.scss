@@ -1,0 +1,24 @@
+@use '../../styles/utilities/mixins' as *;
+
+.media {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-bg-placeholder);
+  border-radius: var(--radius-none);
+
+  picture {
+    display: contents;
+  }
+
+  img {
+    @include media-fill;
+    object-position: var(--focus, 50% 50%);
+  }
+}
+
+.hasRatio {
+  height: auto;
+  aspect-ratio: var(--ratio);
+}

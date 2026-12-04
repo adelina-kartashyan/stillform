@@ -1,0 +1,38 @@
+---
+/** Single-choice group rendered as text "chips" (project type selection). */
+import styles from './ChoiceGroup.module.scss';
+
+interface Props {
+  name: string;
+  legend: string;
+  options: readonly { value: string; label: string }[];
+  required?: boolean;
+  message?: string;
+}
+const { name, legend, options, required = false, message } = Astro.props;
+---
+
+<fieldset class={styles.group}>
+  <legend class={styles.legend}>
+    {legend}
+    {required && <span aria-hidden="true">*</span>}
+  </legend>
+  <div class={styles.options}>
+    {
+      options.map((o, i) => (
+        <label class={styles.option}>
+          <input
+            type="radio"
+            name={name}
+            value={o.value}
+            required={required && i === 0}
+            data-message={message}
+            class={styles.input}
+          />
+          <span class={styles.text}>{o.label}</span>
+        </label>
+      ))
+    }
+  </div>
+  <p class={styles.error} data-error-for={name} aria-live="polite"></p>
+</fieldset>

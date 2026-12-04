@@ -1,0 +1,16 @@
+---
+import ContactInvite from '@components/ContactInvite/ContactInvite.astro';
+/** Index — structured archive of projects, journal, notes and materials. */
+import IndexList from '@components/IndexList/IndexList.astro';
+import PageIntro from '@components/PageIntro/PageIntro.astro';
+import { entries } from '@data/archive';
+---
+
+<PageIntro
+  label="Index"
+  title={['An archive of work,', 'notes and materials.']}
+  lead="Everything we have built, written and studied, in one place. Filter by type or browse the full record."
+/>
+<IndexList entries={entries} />
+
+<ContactInvite />

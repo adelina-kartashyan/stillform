@@ -1,0 +1,179 @@
+---
+/**
+ * Work — all projects, two views over one filter.
+ *
+ * Grid (default): an even two-column grid, every thumbnail in the same 5:4 frame.
+ *
+ * List: a ruled index (title, type, location, year, number at the right end). Hovering a row shows
+ * its thumbnail in a small frame that follows the pointer with an eased lag.
+ *
+ * Both views carry the same data-filter-id per project, so the filter count
+ * counts each project once. The chosen view is remembered per browser.
+ */
+import FilterBar from '@components/FilterBar/FilterBar.astro';
+import Media from '@components/Media/Media.astro';
+import ProjectCard from '@components/ProjectCard/ProjectCard.astro';
+import { images } from '@data/images';
+import { categories } from '@data/site';
+import type { Project } from '@data/projects';
+import styles from './ProjectGrid.module.scss';
+
+interface Props {
+  projects: Project[];
+  /** Numbering offset, so numbers continue after the featured project. */
+  startIndex?: number;
+}
+const { projects, startIndex = 0 } = Astro.props;
+---
+
+<section class={styles.section} aria-labelledby="all-work" data-filter-scope data-filter-param="category" data-work>
+  <div class={styles.head}>
+    <h2 id="all-work" class={styles.heading}>More projects</h2>
+    <div class={styles.view} role="group" aria-label="View">
+      <button type="button" class={styles.viewButton} data-view-value="grid" aria-pressed="true">Grid</button>
+      <span aria-hidden="true">/</span>
+      <button type="button" class={styles.viewButton} data-view-value="list" aria-pressed="false">List</button>
+    </div>
+  </div>
+
+  <FilterBar label="Filter by category" items={categories} noun="projects" total={projects.length} class={styles.filters} />
+
+  <div class={styles.views} data-view="grid">
+    <ul class={styles.grid} role="list" data-grid>
+      {
+        projects.map((project, i) => (
+          <li class={styles.slot} data-filter-item={project.category} data-filter-id={project.slug}>
+            <ProjectCard project={project} index={i + startIndex} />
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class={styles.listWrap} data-list-wrap>
+      <ol class={styles.list} role="list" data-list>
+        {
+          projects.map((project, i) => (
+            <li class={styles.row} data-filter-item={project.category} data-filter-id={project.slug}>
+              <a href={`/work/${project.slug}`} class={styles.rowLink} data-preview={project.slug}>
+                <span class={styles.rowTitle}>{project.title}</span>
+                <span class={styles.rowType}>{project.type}</span>
+                <span class={styles.rowPlace}>
+                  {project.city}, {project.country}
+                </span>
+                <span class={styles.rowYear}>{project.year}</span>
+                <span class={styles.rowNumber} aria-hidden="true">({String(i + 1 + startIndex).padStart(2, '0')})</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <!-- One preview that follows the pointer (eased); shows the hovered row's thumbnail. -->
+      <div class={styles.preview} data-preview-box aria-hidden="true">
+        {
+          projects.map((project) => (
+            <div class={styles.previewItem} data-preview-item={project.slug}>
+              <Media src={images[project.cover]} alt="" sizes="14rem" focus={project.coverFocus} reveal={false} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <p class={styles.empty} data-empty hidden>No projects in this category yet.</p>
+</section>
+
+<script>
+  import { initFilters } from '@lib/filter';
+  import { onPageLoad } from '@lib/motion';
+
+  onPageLoad(() => {
+    initFilters();
+    const scope = document.querySelector<HTMLElement>('[data-work]');
+    if (!scope) return;
+    const views = scope.querySelector<HTMLElement>('[data-view]');
+    const grid = scope.querySelector<HTMLElement>('[data-grid]');
+    const empty = scope.querySelector<HTMLElement>('[data-empty]');
+    const buttons = [...scope.querySelectorAll<HTMLButtonElement>('[data-view-value]')];
+    if (!views || !grid) return;
+
+    // Empty state when a filter matches nothing.
+    const update = () => {
+      const visible = [...grid.children].filter((li) => !(li as HTMLElement).hidden);
+      if (empty) empty.hidden = visible.length > 0;
+    };
+    scope.addEventListener('filter:change', update);
+    update();
+
+    // Grid / List, remembered per browser.
+    const setView = (value: string) => {
+      views.dataset.view = value;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewValue === value)));
+      try {
+        localStorage.setItem('sf-work-view', value);
+      } catch {}
+    };
+    try {
+      const saved = localStorage.getItem('sf-work-view');
+      if (saved === 'grid' || saved === 'list') setView(saved);
+    } catch {}
+    buttons.forEach((b) => b.addEventListener('click', () => setView(b.dataset.viewValue ?? 'grid')));
+
+    // List preview: follows the pointer with easing (lerp), swaps per row.
+    const wrap = scope.querySelector<HTMLElement>('[data-list-wrap]');
+    const box = scope.querySelector<HTMLElement>('[data-preview-box]');
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (wrap && box && fine) {
+      const items = new Map(
+        [...box.querySelectorAll<HTMLElement>('[data-preview-item]')].map((el) => [el.dataset.previewItem, el])
+      );
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let tx = 0, ty = 0, x = 0, y = 0, raf = 0, shown = false;
+      const tick = () => {
+        const k = reduce ? 1 : 0.14;
+        x += (tx - x) * k;
+        y += (ty - y) * k;
+        box.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(tick) : 0;
+      };
+      const move = (e: PointerEvent) => {
+        const r = wrap.getBoundingClientRect();
+        // Right of the pointer; flips to the left near the right edge.
+        const right = e.clientX - r.left + 32;
+        tx = right + box.offsetWidth > r.width ? e.clientX - r.left - box.offsetWidth - 32 : right;
+        ty = e.clientY - r.top - box.offsetHeight / 2;
+        if (!shown) {
+          x = tx;
+          y = ty;
+        }
+        if (!raf) raf = requestAnimationFrame(tick);
+      };
+      wrap.addEventListener('pointermove', move);
+      wrap.querySelectorAll<HTMLElement>('[data-preview]').forEach((row) => {
+        row.addEventListener('pointerenter', (e) => {
+          items.forEach((el, key) => el.toggleAttribute('data-active', key === row.dataset.preview));
+          move(e as PointerEvent);
+          shown = true;
+          box.dataset.visible = 'true';
+        });
+      });
+      wrap.addEventListener('pointerleave', () => {
+        shown = false;
+        delete box.dataset.visible;
+      });
+    }
+
+    // Drawings sit clipped until hover; load them once a card is near the viewport.
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => (img.loading = 'eager'));
+          io.unobserve(e.target);
+        }),
+      { rootMargin: '400px 0px' }
+    );
+    grid.querySelectorAll('li').forEach((li) => io.observe(li));
+    document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
+  });
+</script>

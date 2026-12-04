@@ -1,0 +1,198 @@
+@use '../../styles/utilities/mixins' as *;
+
+// Full-width inverse band. Copy here is sentence case throughout.
+// The colour change already separates it, so the space above is the tight step.
+.band {
+  margin-block-start: var(--space-section-sm);
+  padding-block: var(--space-section-md);
+  background-color: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+
+  :focus-visible {
+    outline-color: var(--color-text-inverse);
+  }
+
+  ::selection {
+    background-color: var(--color-text-inverse);
+    color: var(--color-bg-inverse);
+  }
+}
+
+.inner {
+  @include container;
+  display: grid;
+  gap: var(--space-40) var(--layout-gap-md);
+
+  @include mq(md) {
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+  }
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-12) var(--space-32);
+  padding-block-end: var(--space-20);
+  border-block-end: var(--border-width-hairline) solid color-mix(in srgb, var(--color-text-inverse) 25%, transparent);
+
+  @include mq(md) {
+    grid-column: 1 / -1;
+    margin-block-end: var(--space-24);
+  }
+}
+
+.label {
+  @include text(tagline);
+}
+
+.clocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-24);
+  @include text(caption);
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.time {
+  margin-inline-start: var(--space-4);
+  opacity: 0.7;
+}
+
+.title {
+  max-width: 12ch;
+  @include text(heading-1);
+}
+
+.aside {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-32);
+  max-width: 36rem;
+}
+
+.pick {
+  display: grid;
+  gap: var(--space-8);
+}
+
+// Larger type on the right side of the band.
+.pickLabel,
+.options {
+  @include text(lead);
+  letter-spacing: 0.02em;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-16);
+  margin-block-start: var(--space-8);
+  font-size: var(--font-size-300);
+}
+
+// Tinted chips on the black band: grey when unselected, white when selected,
+// black text on both (contrast ≥ 7:1). On hover the grey drops away and a
+// white strip grows in from the left; the strip uses difference blending, so
+// the letters it passes over turn from white to black exactly at its edge.
+.option {
+  @include button-reset;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--space-8) var(--space-16);
+  color: var(--color-bg-inverse);
+  background-color: color-mix(in srgb, var(--color-text-inverse) 62%, var(--color-bg-inverse));
+  transition:
+    background-color 320ms var(--easing-standard),
+    color 320ms var(--easing-standard),
+    transform var(--duration-fast) var(--easing-standard);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: #fff;
+    mix-blend-mode: difference;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 700ms cubic-bezier(0.7, 0, 0.25, 1);
+    pointer-events: none;
+  }
+
+  &:not([aria-pressed='true']) {
+    @include hover {
+      color: var(--color-text-inverse);
+      background-color: transparent;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text-inverse) 40%, transparent);
+
+      &::after {
+        transform: scaleX(1);
+        transition-delay: 80ms;
+      }
+    }
+  }
+
+  &[aria-pressed='true'] {
+    background-color: var(--color-text-inverse);
+
+    &::after {
+      transition: none;
+    }
+  }
+
+  &:focus-visible {
+    outline-offset: var(--space-4);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  @include reduced-motion {
+    transition: none;
+
+    &::after {
+      transition: none;
+    }
+  }
+}
+
+.note {
+  max-width: 26rem;
+  @include text(body);
+  opacity: 0.7;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  @include text(nav);
+  font-size: var(--font-size-300);
+  text-transform: none;
+  letter-spacing: 0.02em;
+
+  svg {
+    @include transition(transform, base, out);
+  }
+
+  @include hover {
+    svg {
+      transform: translateX(var(--space-4));
+    }
+  }
+}
+
+// CTA is always underlined (it is the action of the band).
+.ctaText {
+  @include draw-underline;
+
+  &::after {
+    transform: scaleX(1);
+  }
+}

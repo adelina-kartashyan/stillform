@@ -1,0 +1,187 @@
+// ─────────────────────────────────────────────────────────────
+// Mixins — shared by every SCSS module.
+// Emit nothing unless included, so @use-ing this file from many
+// modules never duplicates CSS.
+//
+//   @use '../../styles/utilities/mixins' as *;
+// ─────────────────────────────────────────────────────────────
+@use 'sass:map';
+@use '../tokens' as t;
+
+// ── Breakpoints ──────────────────────────────────────────────
+// Mobile-first: @include mq(md) { … } → (min-width: 900px)
+@mixin mq($bp) {
+  @if not map.has-key(t.$breakpoints, $bp) {
+    @error 'Unknown breakpoint `#{$bp}`. Use: #{map.keys(t.$breakpoints)}';
+  }
+  @media (min-width: map.get(t.$breakpoints, $bp)) {
+    @content;
+  }
+}
+
+@mixin mq-down($bp) {
+  @media (max-width: (map.get(t.$breakpoints, $bp) - 0.02px)) {
+    @content;
+  }
+}
+
+// ── Typography ───────────────────────────────────────────────
+// @include text(label) — applies a Figma text style from tokens.
+@mixin text($name) {
+  $style: map.get(t.$text-styles, $name);
+  @if not $style {
+    @error 'Unknown text style `#{$name}`. Use: #{map.keys(t.$text-styles)}';
+  }
+  font-family: #{map.get($style, 'family')};
+  font-weight: #{map.get($style, 'weight')};
+  font-size: #{map.get($style, 'size')};
+  line-height: #{map.get($style, 'line-height')};
+  letter-spacing: #{map.get($style, 'letter-spacing')};
+  @if map.has-key($style, 'transform') {
+    text-transform: #{map.get($style, 'transform')};
+  }
+  // Big headings use Figma's tight leading, drawn for desktop sizes. When they
+  // wrap onto several lines on tablet and phone, ascenders and descenders
+  // touch, so open the leading a little below desktop.
+  @if index((display, heading-1, heading-2, heading-section), $name) {
+    @media (max-width: 1199.98px) {
+      line-height: if($name == display, 1.08, 1.14);
+    }
+  }
+}
+
+// ── Layout ───────────────────────────────────────────────────
+@mixin container {
+  width: 100%;
+  max-width: var(--layout-max-width);
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+
+// Vertical rhythm: a section owns only the space above it.
+//   md (default) between sections · sm before a full-bleed band · lg for a chapter break.
+@mixin section-space($size: md) {
+  @if not index((sm, md, lg), $size) {
+    @error "section-space: use sm, md or lg (got #{$size})";
+  }
+  padding-block-start: var(--space-section-#{$size});
+}
+
+// ── Accessibility ────────────────────────────────────────────
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin focus-ring {
+  outline: var(--border-width-regular) solid var(--color-focus-ring);
+  outline-offset: var(--space-4);
+}
+
+// Reset native button styles while keeping it a real <button>.
+@mixin button-reset {
+  appearance: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-none);
+  cursor: pointer;
+}
+
+// ── Interaction ──────────────────────────────────────────────
+// Hover styles only on devices that can hover (no sticky hover on touch).
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+@mixin motion-ok {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+// Standard transition preset.
+// @include transition(opacity, transform);
+// @include transition(transform, $duration: slow, $easing: out);
+@mixin transition($props, $duration: base, $easing: standard) {
+  transition-property: $props;
+  transition-duration: var(--duration-#{$duration});
+  transition-timing-function: var(--easing-#{$easing});
+
+  @include reduced-motion {
+    transition-duration: var(--duration-instant);
+  }
+}
+
+// Underline that draws from the left on hover/focus (nav, text links).
+// Pass $active: true for the current-page state from Figma (underlined).
+@mixin draw-underline {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -0.15em;
+    height: var(--border-width-hairline);
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    @include transition(transform, base, out);
+  }
+
+  @include hover {
+    &::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+
+  &:focus-visible::after,
+  &[aria-current='page']::after,
+  &[aria-pressed='true']::after,
+  &:global(.is-active)::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+// Short black rule (Figma "Line 2" / "Line 3": 100px × 1px).
+@mixin rule($width: var(--space-96)) {
+  display: block;
+  width: $width;
+  height: 0;
+  border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+}
+
+// ── Media ────────────────────────────────────────────────────
+// Image that fills its frame (Figma object-cover rectangles).
+@mixin media-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

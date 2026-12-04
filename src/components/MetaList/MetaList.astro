@@ -1,0 +1,26 @@
+---
+/**
+ * Definition list for project metadata and technical information.
+ *   variant="row"    → horizontal row under the project hero
+ *   variant="table"  → stacked label/value rows with fine dividers
+ */
+import styles from './MetaList.module.scss';
+
+interface Props {
+  items: { label: string; value: string }[];
+  variant?: 'row' | 'table';
+  class?: string;
+}
+const { items, variant = 'table', class: className } = Astro.props;
+---
+
+<dl class:list={[styles.list, styles[variant], className]}>
+  {
+    items.map((item) => (
+      <div class={styles.item}>
+        <dt class={styles.label}>{item.label}</dt>
+        <dd class={styles.value}>{item.value}</dd>
+      </div>
+    ))
+  }
+</dl>

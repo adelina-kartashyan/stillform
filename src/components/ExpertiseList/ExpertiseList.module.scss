@@ -1,0 +1,79 @@
+@use '../../styles/utilities/mixins' as *;
+
+.list {
+  border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+}
+
+// Compact rows; when an item has a link the whole row is clickable
+// (the arrow's ::after stretches over the row).
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-8) var(--space-24);
+  padding-block: var(--space-16);
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+  @include transition((padding, opacity), base, out);
+
+  @include mq(md) {
+    grid-template-columns: 1fr 5fr 5fr auto;
+    align-items: center;
+    gap: var(--layout-gap-md);
+  }
+
+  &:has(.link) {
+    cursor: pointer;
+
+    @include hover {
+      padding-inline-start: var(--space-16);
+
+      .link svg {
+        transform: translateX(var(--space-8));
+      }
+    }
+
+    &:focus-within {
+      padding-inline-start: var(--space-16);
+    }
+  }
+}
+
+// Dim the other rows while one is hovered.
+.list:hover .item:has(.link):not(:hover) {
+  @media (hover: hover) and (pointer: fine) {
+    opacity: var(--opacity-muted);
+  }
+}
+
+.index {
+  @include text(counter);
+}
+
+.title {
+  @include text(heading-3);
+}
+
+.text {
+  grid-column: 1 / -1;
+  max-width: var(--layout-measure);
+  @include text(body);
+
+  @include mq(md) {
+    grid-column: auto;
+  }
+}
+
+.link {
+  grid-column: 1 / -1;
+  justify-self: start;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  @include mq(md) {
+    grid-column: auto;
+  }
+}

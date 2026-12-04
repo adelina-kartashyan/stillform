@@ -1,0 +1,221 @@
+@use '../../styles/utilities/mixins' as *;
+
+.section {
+  @include container;
+  @include section-space;
+}
+
+// "All projects"                                   Grid / List
+// ─────────────────────────────────────────────────────────────
+// All / Residential / Hospitality / Cultural           09 projects
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-16) var(--space-32);
+  padding-block-end: var(--space-24);
+}
+
+.heading {
+  @include text(heading-section);
+}
+
+.view {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  @include text(filter);
+}
+
+.viewButton {
+  @include button-reset;
+  @include draw-underline;
+
+  &[aria-pressed='true']::after {
+    transform: scaleX(1);
+  }
+
+  &[aria-pressed='false'] {
+    opacity: var(--opacity-muted);
+  }
+}
+
+.filters {
+  margin-block-end: 0;
+}
+
+// The filter bar's rule is the list's top rule; the grid gets air below it.
+.views[data-view='grid'] {
+  padding-block-start: var(--space-section-sm);
+}
+
+.empty {
+  @include text(body);
+  opacity: var(--opacity-muted);
+}
+
+// ── Grid ─────────────────────────────────────────────────────
+// Even grid: two equal columns, every thumbnail the same 5:4 frame.
+.grid {
+  display: grid;
+  gap: var(--space-section-sm) var(--layout-gap-md);
+
+  @include mq(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  li[hidden] {
+    display: none;
+  }
+}
+
+.slot {
+  min-width: 0;
+  --card-ratio: 5 / 4;
+}
+
+// ── List ─────────────────────────────────────────────────────
+.listWrap {
+  position: relative;
+}
+
+.list {
+  li[hidden] {
+    display: none;
+  }
+}
+
+.row {
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+// Clay Court Pavilion   Tennis pavilion   Val d’Orcia, Italy   2024   (02)
+.rowLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  // mobile: title · year
+  align-items: baseline;
+  gap: var(--space-8) var(--layout-gap-md);
+  padding-block: var(--space-24);
+
+  @include mq(md) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  @include hover {
+    .rowTitle {
+      transform: translateX(var(--space-12));
+    }
+  }
+}
+
+.rowTitle {
+  @include text(heading-2);
+  transition: transform var(--duration-base) var(--easing-standard);
+
+  @include mq(md) {
+    grid-column: 1 / span 5;
+  }
+}
+
+.rowType,
+.rowPlace {
+  display: none;
+  @include text(meta);
+  white-space: nowrap;
+
+  @include mq(md) {
+    display: block;
+  }
+}
+
+.rowType {
+  grid-column: 6 / span 2;
+}
+
+.rowPlace {
+  grid-column: 8 / span 3;
+}
+
+.rowYear {
+  @include text(meta);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+
+  @include mq(md) {
+    grid-column: 11;
+  }
+}
+
+// Number at the right end of the row.
+.rowNumber {
+  display: none;
+  @include text(meta);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  opacity: var(--opacity-muted);
+
+  @include mq(md) {
+    display: block;
+    grid-column: 12;
+  }
+}
+
+// Pointer-following preview (fine pointers only; positioned by JS).
+.preview {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: clamp(10rem, 13vw, 14rem);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: inset(50% 0 50% 0);
+  transition:
+    clip-path var(--duration-slow) var(--easing-standard),
+    opacity var(--duration-base) var(--easing-standard);
+
+  &[data-visible] {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.previewItem {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--easing-standard);
+
+  > * {
+    position: absolute;
+    inset: 0;
+  }
+
+  &[data-active] {
+    opacity: 1;
+  }
+}
+
+// ── View switch ──────────────────────────────────────────────
+.views {
+  &[data-view='grid'] .list,
+  &[data-view='list'] .grid {
+    display: none;
+  }
+}
+
+@include reduced-motion {
+  .rowTitle,
+  .preview,
+  .previewItem {
+    transition: none;
+  }
+}

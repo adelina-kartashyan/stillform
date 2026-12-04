@@ -1,0 +1,115 @@
+---
+/** Studio — built from the Home "studio" section and Work intro patterns. */
+import ContactInvite from '@components/ContactInvite/ContactInvite.astro';
+import ExpertiseList from '@components/ExpertiseList/ExpertiseList.astro';
+import Media from '@components/Media/Media.astro';
+import MetaList from '@components/MetaList/MetaList.astro';
+import PageIntro from '@components/PageIntro/PageIntro.astro';
+import SectionLabel from '@components/SectionLabel/SectionLabel.astro';
+import { images, alts } from '@data/images';
+import { site } from '@data/site';
+import { approach, facts, principles, services, team } from '@data/studio';
+import styles from './Studio.module.scss';
+
+const pad = (v: number) => String(v).padStart(2, '0');
+---
+
+<PageIntro
+  label="Studio"
+  title={['Light first,', 'then the plan.']}
+  lead="STILLFORM is an architecture and interiors studio in Kyoto, Berlin and London. We design houses, retreats, public buildings and commercial spaces, and start each one with how light falls on the site."
+/>
+
+<div class={styles.images}>
+  <div class={styles.imageWide}>
+    <Media src={images['studio-curve']} alt={alts['studio-curve']} ratio="934 / 653" focus="50% 62%" eager sizes="(min-width: 900px) 60vw, 100vw" />
+  </div>
+  <div class={styles.imageTall}>
+    <Media src={images['studio-window']} alt={alts['studio-window']} focus="86% 50%" ratio="215 / 420" revealIndex={1} sizes="(min-width: 900px) 20vw, 50vw" />
+  </div>
+</div>
+
+<section class={styles.philosophy} aria-labelledby="philosophy">
+  <SectionLabel as="h2"><span id="philosophy">Philosophy</span></SectionLabel>
+  <p class={styles.statement} data-reveal>{site.philosophy}.</p>
+  <div class={styles.prose} data-reveal style="--reveal-index: 1">
+    <p>
+      A building should hold a feeling: calm in a house, ease in a hotel, occasion in a public room. That feeling is
+      decided early, by where light enters and how slowly you arrive.
+    </p>
+    <p>
+      So we draw before we plan. Every project starts with one hand-drawn view of the finished space. Plans, structure
+      and materials follow from it, and we keep comparing the two until the building stands.
+    </p>
+  </div>
+</section>
+
+<section class={styles.block} aria-labelledby="principles">
+  <SectionLabel as="h2" class={styles.blockLabel}><span id="principles">Design principles</span></SectionLabel>
+  <ExpertiseList items={principles} />
+</section>
+
+<section class={styles.block} aria-labelledby="approach">
+  <SectionLabel as="h2" class={styles.blockLabel}><span id="approach">Approach</span></SectionLabel>
+  <ol class={styles.steps} role="list">
+    {
+      approach.map((step, i) => (
+        <li class={styles.step} data-reveal style={`--reveal-index: ${i}`}>
+          <span class={styles.stepIndex} aria-hidden="true">{pad(i + 1)}/</span>
+          <h3 class={styles.stepTitle}>{step.title}</h3>
+          <p class={styles.stepText}>{step.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<section class={styles.split} id="services" aria-labelledby="services-title">
+  <SectionLabel as="h2"><span id="services-title">Services</span></SectionLabel>
+  <ul class={styles.services} role="list">
+    {
+      services.map((s) => (
+        <li>
+          <span class={styles.serviceTitle}>{s.title}</span>
+          <span class={styles.serviceText}>{s.text}</span>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<section class={styles.split} aria-labelledby="info">
+  <SectionLabel as="h2"><span id="info">Studio information</span></SectionLabel>
+  <div class={styles.info}>
+    <MetaList items={facts} variant="table" />
+    <ul class={styles.studios} role="list">
+      {
+        site.studios.map((s) => (
+          <li>
+            <h3 class={styles.city}>{s.city}</h3>
+            <address class={styles.address}>
+              {s.lines.map((line) => <span>{line}</span>)}
+            </address>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<section class={styles.split} aria-labelledby="team">
+  <SectionLabel as="h2"><span id="team">Team</span></SectionLabel>
+  <ul class={styles.team} role="list">
+    {
+      team.map((m) => (
+        <li class={styles.member}>
+          <span class={styles.memberName}>{m.name}</span>
+          <span class={styles.memberRole}>{m.role}</span>
+          <span class={styles.memberCity}>{m.city}</span>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<ContactInvite />

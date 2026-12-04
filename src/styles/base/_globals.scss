@@ -1,0 +1,48 @@
+@use '../utilities/mixins' as *;
+
+html {
+  background-color: var(--color-bg-page);
+  color: var(--color-text-primary);
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--space-96);
+
+  @include reduced-motion {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  @include text(body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+main {
+  flex: 1;
+}
+
+::selection {
+  background-color: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+
+:focus-visible {
+  @include focus-ring;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+// Placeholder tone behind every image while it loads (Figma #e0e0e0).
+img {
+  background-color: var(--color-bg-placeholder);
+}
+
+// Inline SVG icons inherit text colour.
+svg {
+  flex-shrink: 0;
+}

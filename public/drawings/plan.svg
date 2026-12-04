@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none" stroke="#000" stroke-width="1" role="img" aria-label="Schematic ground floor plan">
+  <!-- Placeholder architectural plan — replace with project drawings. -->
+  <rect x="80" y="60" width="640" height="440"/>
+  <rect x="86" y="66" width="628" height="428" stroke-width="0.5"/>
+  <!-- courtyard -->
+  <rect x="330" y="190" width="180" height="180"/>
+  <line x1="330" y1="190" x2="510" y2="370" stroke-width="0.4" stroke-dasharray="4 4"/>
+  <line x1="510" y1="190" x2="330" y2="370" stroke-width="0.4" stroke-dasharray="4 4"/>
+  <!-- internal walls -->
+  <line x1="260" y1="66" x2="260" y2="300"/>
+  <line x1="86" y1="300" x2="230" y2="300"/>
+  <line x1="580" y1="66" x2="580" y2="240"/>
+  <line x1="580" y1="320" x2="580" y2="494"/>
+  <line x1="260" y1="380" x2="260" y2="494"/>
+  <line x1="580" y1="240" x2="714" y2="240"/>
+  <!-- stair -->
+  <g stroke-width="0.6">
+    <rect x="610" y="270" width="80" height="200"/>
+    <line x1="610" y1="295" x2="690" y2="295"/><line x1="610" y1="320" x2="690" y2="320"/>
+    <line x1="610" y1="345" x2="690" y2="345"/><line x1="610" y1="370" x2="690" y2="370"/>
+    <line x1="610" y1="395" x2="690" y2="395"/><line x1="610" y1="420" x2="690" y2="420"/>
+    <line x1="610" y1="445" x2="690" y2="445"/>
+    <line x1="650" y1="460" x2="650" y2="285"/>
+  </g>
+  <!-- door swings -->
+  <path d="M230 300 A30 30 0 0 1 260 330" stroke-width="0.5"/>
+  <path d="M380 494 A40 40 0 0 1 420 454" stroke-width="0.5"/>
+  <!-- openings -->
+  <line x1="380" y1="494" x2="460" y2="494" stroke="#fff" stroke-width="8"/>
+  <!-- north + scale -->
+  <circle cx="740" cy="30" r="12" stroke-width="0.6"/>
+  <path d="M740 20 L745 36 L740 32 L735 36 Z" fill="#000" stroke="none"/>
+  <line x1="80" y1="530" x2="240" y2="530"/>
+  <line x1="80" y1="524" x2="80" y2="536"/><line x1="160" y1="524" x2="160" y2="536"/><line x1="240" y1="524" x2="240" y2="536"/>
+</svg>

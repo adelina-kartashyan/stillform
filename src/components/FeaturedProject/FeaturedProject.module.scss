@@ -1,0 +1,149 @@
+@use '../../styles/utilities/mixins' as *;
+
+// Image 7 columns, text 4 columns from column 9 (as the Home studio section).
+.featured {
+  @include container;
+  @include section-space;
+  display: grid;
+  gap: var(--space-40);
+
+  @include mq(md) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--layout-gap-md);
+    align-items: stretch;
+  }
+}
+
+.media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: var(--color-bg-placeholder);
+
+  > * {
+    position: absolute;
+    inset: 0;
+  }
+
+  @include mq(md) {
+    grid-column: 1 / span 7;
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-40);
+
+  @include mq(md) {
+    grid-column: 9 / -1;
+    padding-block-start: var(--space-16);
+  }
+}
+
+.label {
+  margin-block-end: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  @include text(tagline);
+}
+
+.rule {
+  @include rule(var(--space-40));
+}
+
+.counter {
+  margin-inline-start: auto;
+  @include text(meta);
+  font-variant-numeric: tabular-nums;
+  opacity: var(--opacity-muted);
+}
+
+.body {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-24);
+}
+
+.title {
+  @include text(heading-1);
+
+  a {
+    @include draw-underline;
+
+    @include hover {
+      &::after {
+        transform: scaleX(1);
+        transform-origin: left;
+      }
+    }
+  }
+}
+
+.summary {
+  @include text(body);
+  font-size: var(--font-size-300);
+  line-height: var(--font-line-height-snug, 1.35);
+  letter-spacing: 0;
+  max-width: 34ch;
+  opacity: 0.72;
+}
+
+// Ruled 2 × 2 facts, as on Home.
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-24);
+  width: 100%;
+  margin: 0;
+}
+
+.fact {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-12);
+  border-block-start: var(--border-width-hairline) solid var(--color-border-subtle);
+
+  dt {
+    @include text(meta);
+  }
+
+  dd {
+    margin: 0;
+    @include text(body);
+  }
+}
+
+// Filled black button (same as the Contact page's Send inquiry).
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-24);
+  min-height: 3.5rem;
+  padding: var(--space-16) var(--space-24);
+  color: var(--color-text-inverse);
+  background-color: var(--color-bg-inverse);
+  @include text(nav);
+  transition: background-color var(--duration-fast) var(--easing-standard);
+
+  svg {
+    color: inherit;
+    @include transition(transform, base, out);
+  }
+
+  @include hover {
+    background-color: color-mix(in srgb, var(--color-bg-inverse) 82%, var(--color-bg-page));
+
+    svg {
+      transform: translateX(var(--space-4));
+    }
+  }
+
+  &:focus-visible {
+    outline-offset: var(--space-4);
+  }
+}
+

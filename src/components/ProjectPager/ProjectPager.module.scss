@@ -1,0 +1,68 @@
+@use '../../styles/utilities/mixins' as *;
+
+.pager {
+  @include container;
+  @include section-space;
+  display: grid;
+  gap: var(--space-48);
+
+  @include mq(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.link {
+  display: grid;
+  gap: var(--space-12);
+  padding-block-start: var(--space-32);
+  border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+
+  @include hover {
+    .title::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .icon {
+      transform: translateX(var(--space-4));
+    }
+  }
+}
+
+.next {
+  @include mq(md) {
+    justify-items: end;
+    text-align: end;
+  }
+}
+
+.prev:hover .icon {
+  transform: translateX(calc(var(--space-4) * -1));
+}
+
+.direction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  @include text(meta);
+}
+
+.icon {
+  @include transition(transform, base, out);
+}
+
+.title {
+  justify-self: start;
+  @include text(heading-2);
+  @include draw-underline;
+
+  .next & {
+    @include mq(md) {
+      justify-self: end;
+    }
+  }
+}
+
+.meta {
+  @include text(meta);
+}

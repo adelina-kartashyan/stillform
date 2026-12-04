@@ -1,0 +1,48 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import ProjectView from '@views/Project/ProjectView.astro';
+import { images } from '@data/images';
+import { ordered, workOrder, type Project } from '@data/projects';
+
+export const getStaticPaths = (() => {
+  const list = ordered(workOrder);
+  return list.map((project, i) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      prev: list[(i - 1 + list.length) % list.length],
+      next: list[(i + 1) % list.length],
+      number: i + 1,
+      total: list.length,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+  prev: Project;
+  next: Project;
+  number: number;
+  total: number;
+}
+const { project, prev, next, number, total } = Astro.props;
+
+const schema = {
+  '@type': 'CreativeWork',
+  name: project.title,
+  description: project.summary,
+  dateCreated: String(project.year),
+  locationCreated: { '@type': 'Place', name: `${project.city}, ${project.country}` },
+  creator: { '@id': 'https://stillform.com/#studio' },
+};
+---
+
+<BaseLayout
+  title={`${project.title}, ${project.type.toLowerCase()} in ${project.city}`}
+  description={project.summary}
+  image={images[project.hero].src}
+  schema={schema}
+>
+  <ProjectView project={project} prev={prev} next={next} number={number} total={total} />
+</BaseLayout>

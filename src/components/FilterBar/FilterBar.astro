@@ -1,0 +1,41 @@
+---
+/**
+ * FilterBar — "residential / hospitality / cultural /" (Figma 21:12).
+ * Buttons only; behaviour comes from src/lib/filter.ts via [data-filter-scope].
+ */
+import styles from './FilterBar.module.scss';
+
+interface Props {
+  label: string;
+  items: readonly { value: string; label: string }[];
+  /** Noun for the live count, e.g. "projects". */
+  noun: string;
+  total: number;
+  class?: string;
+}
+const { label, items, noun, total, class: className } = Astro.props;
+const all = [{ value: 'all', label: 'All' }, ...items];
+---
+
+<div class:list={[styles.bar, className]}>
+  <ul class={styles.list} role="list" aria-label={label}>
+    {
+      all.map((item) => (
+        <li class={styles.item}>
+          <button
+            type="button"
+            class={styles.button}
+            data-filter-value={item.value}
+            aria-pressed={item.value === 'all' ? 'true' : 'false'}
+          >
+            {item.label}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  <p class={styles.count} aria-live="polite">
+    <span data-filter-count>{String(total).padStart(2, '0')}</span>
+    <span>{noun}</span>
+  </p>
+</div>

@@ -1,0 +1,44 @@
+---
+import ContactInvite from '@components/ContactInvite/ContactInvite.astro';
+/** Journal / note / material entry — the Project page's editorial typography in a single column. */
+import Media from '@components/Media/Media.astro';
+import SectionLabel from '@components/SectionLabel/SectionLabel.astro';
+import Button from '@components/Button/Button.astro';
+import { kinds, type Entry } from '@data/archive';
+import { images, alts } from '@data/images';
+import styles from './Entry.module.scss';
+
+interface Props {
+  entry: Entry;
+}
+const { entry } = Astro.props;
+const kind = kinds.find((k) => k.value === entry.kind)?.label ?? '';
+---
+
+<article class={styles.entry}>
+  <header class={styles.header}>
+    <SectionLabel>
+      <a href={`/archive?type=${entry.kind}`} class={styles.crumb}>{kind}</a> / {entry.topic} / {entry.year}
+    </SectionLabel>
+    <h1 class={styles.title} data-reveal>{entry.title}</h1>
+    {entry.excerpt && <p class={styles.excerpt} data-reveal style="--reveal-index: 1">{entry.excerpt}</p>}
+  </header>
+
+  {
+    entry.image && (
+      <div class={styles.image}>
+        <Media src={images[entry.image]} alt={alts[entry.image]} ratio="934 / 653" eager sizes="(min-width: 900px) 60vw, 100vw" />
+      </div>
+    )
+  }
+
+  <div class={styles.body}>
+    {entry.body?.map((p, i) => <p class={i === 0 ? styles.lead : undefined}>{p}</p>)}
+  </div>
+
+  <footer class={styles.footer}>
+    <Button href="/archive" variant="text" icon="arrow-left" iconPosition="start">Back to index</Button>
+  </footer>
+</article>
+
+<ContactInvite />

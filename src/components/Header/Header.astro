@@ -1,0 +1,94 @@
+---
+/** Site header (Figma 21:4, 21:5, 21:30). Collapses to a full-screen menu below md. */
+import Logo from '@components/Logo/Logo.astro';
+import Icon from '@components/Icon/Icon.astro';
+import { site } from '@data/site';
+import styles from './Header.module.scss';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<header class={styles.header} data-header>
+  <div class={styles.inner}>
+    <Logo class={styles.logo} />
+    <p class={styles.tagline}>{site.tagline}</p>
+
+    <button
+      class={styles.toggle}
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-menu-toggle
+    >
+      <span class="visually-hidden" data-menu-label>Open menu</span>
+      <Icon name="menu" class={styles.iconOpen} />
+      <Icon name="close" class={styles.iconClose} />
+    </button>
+
+    <nav id="site-nav" class={styles.nav} aria-label="Main">
+      <ul class={styles.list} role="list">
+        {
+          site.nav.map((item, i) => (
+            <li style={`--reveal-index: ${i}`}>
+              <a
+                href={item.href}
+                class={styles.link}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class={styles.menuFooter}>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+        <a href={site.phoneHref}>{site.phone}</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import { onPageLoad } from '@lib/motion';
+
+  onPageLoad(() => {
+    const header = document.querySelector<HTMLElement>('[data-header]');
+    const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const label = header?.querySelector<HTMLElement>('[data-menu-label]');
+    if (!header || !toggle || !label) return;
+
+    const set = (open: boolean) => {
+      header.toggleAttribute('data-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Close menu' : 'Open menu';
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    };
+
+    toggle.addEventListener('click', () => set(!header.hasAttribute('data-open')));
+    header.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && header.hasAttribute('data-open')) {
+        set(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener('astro:before-swap', () => set(false), { once: true });
+
+    // Crossing the menu breakpoint swaps the nav between inline links and the
+    // full-screen panel. Without this its fade would play once and flash the
+    // panel, so motion is paused while the window is being resized.
+    const desktop = window.matchMedia('(min-width: 900px)');
+    let settle = 0;
+    const pause = () => {
+      header.setAttribute('data-resizing', '');
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => header.removeAttribute('data-resizing'), 250);
+    };
+    window.addEventListener('resize', pause, { passive: true });
+    desktop.addEventListener('change', (e) => {
+      pause();
+      if (e.matches) set(false);
+    });
+  });
+</script>

@@ -1,0 +1,93 @@
+// ─────────────────────────────────────────────────────────────
+// Motion presets (driven by src/lib/motion.ts).
+//
+//   data-reveal            rise for text (starts --motion-text-delay late)
+//   data-reveal="image"    unveil upward + photo settles from a slight zoom
+//   style="--reveal-index: n"  stagger (n × --duration-stagger)
+//
+// Only active when JS has run (html.js) and the user has not asked
+// for reduced motion — content is never hidden otherwise.
+// ─────────────────────────────────────────────────────────────
+@use 'mixins' as *;
+
+// "Focus" motion: images unveil upward while the photo settles from a
+// slight zoom; text rises after. Animations (not transitions) with a
+// backwards fill, so components keep full control of hover states after.
+@include motion-ok {
+  .js [data-reveal]:not(.is-revealed) {
+    opacity: 0;
+  }
+
+  .js [data-reveal].is-revealed {
+    animation: sf-rise var(--duration-entrance) var(--easing-entrance) backwards;
+    animation-delay: calc(var(--reveal-index, 0) * var(--duration-stagger) + var(--reveal-delay, 0ms));
+  }
+
+  // Text waits for the image beside it.
+  .js [data-reveal]:not([data-reveal='image']) {
+    --reveal-delay: var(--motion-text-delay);
+  }
+
+  .js [data-reveal='image'].is-revealed {
+    animation-name: sf-unveil;
+
+    img {
+      animation: sf-settle calc(var(--duration-entrance) * 1.35) var(--easing-entrance) backwards;
+      animation-delay: inherit;
+    }
+  }
+}
+
+@keyframes sf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance));
+  }
+}
+
+@keyframes sf-unveil {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+@keyframes sf-settle {
+  from {
+    transform: translateY(8%) scale(1.18);
+  }
+}
+
+// ── Page transitions (Astro View Transitions) ────────────────
+@keyframes sf-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sf-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root) {
+  animation: var(--duration-base) var(--easing-standard) both sf-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: var(--duration-slow) var(--easing-out) both sf-fade-in;
+}
+
+// Shared project image morph (Work card → Project hero).
+::view-transition-group(*) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--easing-in-out);
+}
+
+@include reduced-motion {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,61 @@
+@use '../../styles/utilities/mixins' as *;
+
+.field {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.label {
+  display: flex;
+  gap: var(--space-8);
+  @include text(meta);
+}
+
+.optional {
+  opacity: var(--opacity-muted);
+}
+
+// Underlined field — matches the site's fine rules rather than boxed inputs.
+.control {
+  width: 100%;
+  padding: var(--space-8) 0 var(--space-12);
+  @include text(lead);
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 0;
+  border-block-end: var(--border-width-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-none);
+  @include transition(border-color, fast);
+
+  &:focus-visible {
+    outline: none;
+    border-block-end-width: var(--border-width-regular);
+    margin-block-end: calc(var(--border-width-hairline) * -1);
+  }
+
+  &[aria-invalid='true'] {
+    border-block-end-style: dashed;
+  }
+}
+
+textarea.control {
+  resize: vertical;
+  min-height: calc(var(--space-96) * 1.5);
+}
+
+.hint {
+  @include text(meta);
+  opacity: var(--opacity-muted);
+}
+
+.error {
+  @include text(meta);
+
+  &:empty {
+    display: none;
+  }
+
+  &::before {
+    content: '— ';
+  }
+}

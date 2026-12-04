@@ -1,0 +1,13 @@
+// Emits every design token as a CSS custom property — exactly once.
+// Source: tokens/tokens.json → src/styles/tokens/*.scss
+@use '../tokens' as t;
+
+:root {
+  @each $group in (t.$colors, t.$typography, t.$spacing, t.$layout, t.$effects, t.$motion, t.$icons) {
+    @each $name, $value in $group {
+      --#{$name}: #{$value};
+    }
+  }
+
+  color-scheme: light;
+}

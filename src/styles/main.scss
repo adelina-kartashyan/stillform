@@ -1,0 +1,15 @@
+// ─────────────────────────────────────────────────────────────
+// STILLFORM — global stylesheet entry.
+// Imported once in src/layouts/BaseLayout.astro.
+//
+// tokens/      generated design tokens (do not edit — edit tokens/tokens.json)
+// base/        fonts, :root custom properties, reset, element defaults
+// utilities/   mixins (no output), helpers, motion presets
+// Component styles live next to each component as *.module.scss.
+// ─────────────────────────────────────────────────────────────
+// Fonts come from Adobe Fonts (kit kbh6yza), linked in BaseLayout <head>.
+@use 'base/root';
+@use 'base/reset';
+@use 'base/globals';
+@use 'utilities/helpers';
+@use 'utilities/animations';

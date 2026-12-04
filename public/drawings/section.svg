@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none" stroke="#000" stroke-width="1" role="img" aria-label="Schematic building section">
+  <!-- Placeholder architectural section — replace with project drawings. -->
+  <!-- ground -->
+  <line x1="20" y1="440" x2="780" y2="440"/>
+  <g stroke-width="0.4">
+    <line x1="30" y1="448" x2="50" y2="440"/><line x1="70" y1="448" x2="90" y2="440"/>
+    <line x1="710" y1="448" x2="730" y2="440"/><line x1="750" y1="448" x2="770" y2="440"/>
+  </g>
+  <!-- envelope -->
+  <path d="M120 440 V120 H520 V60 H680 V440"/>
+  <path d="M128 440 V128 H512 V68 H672 V440" stroke-width="0.5"/>
+  <!-- floors -->
+  <line x1="128" y1="330" x2="440" y2="330"/>
+  <line x1="128" y1="220" x2="440" y2="220"/>
+  <line x1="560" y1="250" x2="672" y2="250"/>
+  <!-- light void + rays -->
+  <line x1="440" y1="128" x2="440" y2="440" stroke-width="0.5"/>
+  <g stroke-width="0.4" stroke-dasharray="3 5">
+    <line x1="560" y1="68" x2="470" y2="430"/>
+    <line x1="600" y1="68" x2="500" y2="430"/>
+    <line x1="640" y1="68" x2="530" y2="430"/>
+  </g>
+  <!-- stair -->
+  <path d="M450 440 h20 v-20 h20 v-20 h20 v-20 h20 v-20 h20 v-20 h20 v-20" stroke-width="0.6"/>
+  <!-- figure for scale -->
+  <g stroke-width="0.6">
+    <circle cx="230" cy="384" r="6"/>
+    <line x1="230" y1="390" x2="230" y2="418"/>
+    <line x1="230" y1="418" x2="222" y2="440"/><line x1="230" y1="418" x2="238" y2="440"/>
+  </g>
+  <!-- level markers -->
+  <g stroke-width="0.5">
+    <path d="M60 440 h40 M60 330 h40 M60 220 h40"/>
+    <path d="M94 434 l6 6 l6 -6 M94 324 l6 6 l6 -6 M94 214 l6 6 l6 -6"/>
+  </g>
+</svg>

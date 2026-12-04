@@ -1,0 +1,72 @@
+---
+/**
+ * Project card — Work grid.
+ *
+ *   ┌──────────────┬──────────────┐
+ *   │   photo      │  drawing     │  ← on hover / focus the drawing cuts in over
+ *   │              │  (right half)│    the right half, on a fine line (as Home)
+ *   └──────────────┴──────────────┘
+ *   Shore Retreat                       (03)
+ *   Lakeside guest pavilion
+ *   Lake Biwa, Japan · 2023
+ *
+ * The frame ratio comes from the grid slot (--card-ratio), so the same card
+ * reads as landscape or portrait depending on where it lands.
+ */
+import Media from '@components/Media/Media.astro';
+import { images, alts } from '@data/images';
+import type { Project } from '@data/projects';
+import styles from './ProjectCard.module.scss';
+
+interface Props {
+  project: Project;
+  index?: number;
+  headingLevel?: 'h2' | 'h3';
+  sizes?: string;
+}
+
+const { project, index = 0, headingLevel: Heading = 'h3', sizes = '(min-width: 900px) 58vw, 100vw' } = Astro.props;
+---
+
+<article class={styles.card}>
+  <a href={`/work/${project.slug}`} class={styles.link}>
+    <div class={styles.frame}>
+      <Media
+        src={images[project.cover]}
+        alt={alts[project.cover]}
+        sizes={sizes}
+        focus={project.coverFocus}
+        revealIndex={index % 2}
+        transitionName={`project-${project.slug}`}
+        class={styles.photo}
+      />
+      {
+        project.coverScheme && (
+          <div class={styles.scheme} aria-hidden="true">
+            <Media
+              src={images[project.coverScheme]}
+              alt=""
+              sizes={sizes}
+              focus={project.coverFocus}
+              reveal={false}
+              class={styles.schemeMedia}
+            />
+          </div>
+        )
+      }
+      {project.coverScheme && <span class={styles.cut} aria-hidden="true" />}
+    </div>
+    <div class={styles.body}>
+      <div class={styles.titleRow}>
+        <Heading class={styles.title}>{project.title}</Heading>
+        <span class={styles.number} aria-hidden="true">({String(index + 1).padStart(2, '0')})</span>
+      </div>
+      <p class={styles.meta}>
+        <span class={styles.type}>{project.type}</span>
+        <span>
+          {project.city}, {project.country} · {project.year}
+        </span>
+      </p>
+    </div>
+  </a>
+</article>

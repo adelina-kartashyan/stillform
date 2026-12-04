@@ -1,0 +1,54 @@
+---
+/** Form field: label, input/textarea, hint and live error message. */
+import styles from './Field.module.scss';
+
+interface Props {
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'tel' | 'textarea';
+  required?: boolean;
+  autocomplete?: string;
+  hint?: string;
+  /** Custom validation message. */
+  message?: string;
+  rows?: number;
+  class?: string;
+}
+
+const { name, label, type = 'text', required = false, autocomplete, hint, message, rows = 5, class: className } = Astro.props;
+const id = `field-${name}`;
+const describedBy = [hint && `${id}-hint`, `${id}-error`].filter(Boolean).join(' ');
+---
+
+<div class:list={[styles.field, className]}>
+  <label for={id} class={styles.label}>
+    {label}
+    {required ? <span aria-hidden="true">*</span> : <span class={styles.optional}>(optional)</span>}
+  </label>
+  {
+    type === 'textarea' ? (
+      <textarea
+        id={id}
+        name={name}
+        rows={rows}
+        required={required}
+        aria-describedby={describedBy}
+        data-message={message}
+        class={styles.control}
+      />
+    ) : (
+      <input
+        id={id}
+        name={name}
+        type={type}
+        required={required}
+        autocomplete={autocomplete}
+        aria-describedby={describedBy}
+        data-message={message}
+        class={styles.control}
+      />
+    )
+  }
+  {hint && <p id={`${id}-hint`} class={styles.hint}>{hint}</p>}
+  <p id={`${id}-error`} class={styles.error} data-error-for={name} aria-live="polite"></p>
+</div>

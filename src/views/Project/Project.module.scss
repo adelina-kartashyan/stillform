@@ -1,0 +1,479 @@
+@use '../../styles/utilities/mixins' as *;
+
+// ── Cover ────────────────────────────────────────────────────
+// Work / Residential                                            01 / 09
+// Shore Retreat                              A low coastal retreat …
+// ─────────────────────────────────────────────────────────────────────
+// TYPE        LOCATION        YEAR        AREA        STATUS
+// [ full-width hero image ]
+.cover {
+  @include container;
+  @include section-space; // page top below the header
+  display: grid;
+  gap: var(--space-24);
+
+  @include mq(md) {
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+    column-gap: var(--layout-gap-md);
+  }
+}
+
+.crumb {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+  @include text(label);
+
+  a {
+    @include draw-underline;
+  }
+}
+
+.index {
+  margin-inline-start: auto;
+  @include text(meta);
+  font-variant-numeric: tabular-nums;
+  opacity: var(--opacity-muted);
+}
+
+.title {
+  @include text(display);
+  text-wrap: balance;
+}
+
+.summary {
+  max-width: 34ch;
+  @include text(body);
+  font-size: var(--font-size-300);
+  line-height: var(--font-line-height-snug, 1.35);
+  letter-spacing: 0;
+  opacity: 0.72;
+}
+
+.meta {
+  grid-column: 1 / -1;
+  margin-block-start: var(--space-32);
+  padding-block-start: var(--space-24);
+  border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+}
+
+// Full container width; a tall crop on phones, wide on larger screens.
+.heroImage {
+  @include container;
+  margin-block-start: var(--space-48);
+
+  > * {
+    aspect-ratio: 4 / 5;
+
+    @include mq(md) {
+      aspect-ratio: 16 / 9;
+    }
+  }
+}
+
+// ── Chapter bar ──────────────────────────────────────────────
+// Sticks to the top once the cover has gone; the project title fades in.
+.chapters {
+  position: sticky;
+  z-index: calc(var(--z-header) - 1);
+  // Sits just below the sticky site header (height set by script; fallback here).
+  inset-block-start: var(--header-height, 5rem);
+  margin-block-start: var(--space-section-sm);
+  background-color: var(--color-bg-page);
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+.chaptersInner {
+  @include container;
+  display: flex;
+  align-items: center;
+  gap: var(--space-32);
+  min-height: var(--space-56, 3.5rem);
+}
+
+.chaptersTitle {
+  display: none;
+  @include text(nav);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--easing-standard);
+
+  @include mq(md) {
+    display: block;
+  }
+
+  [data-stuck] & {
+    opacity: 1;
+  }
+}
+
+.chapterList {
+  display: flex;
+  gap: var(--space-24);
+  margin-inline-start: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  @include text(filter);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @include mq(md) {
+    gap: var(--space-32);
+  }
+}
+
+.chapterLink {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  padding-block: var(--space-16);
+  white-space: nowrap;
+  opacity: var(--opacity-muted);
+  @include draw-underline;
+  transition: opacity var(--duration-fast) var(--easing-standard);
+
+  &[aria-current] {
+    opacity: 1;
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+
+  @include hover {
+    opacity: 1;
+  }
+}
+
+.chapterNumber {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+// ── Chapters ─────────────────────────────────────────────────
+// Label column (number + name) | content. Scroll margin clears the bar.
+.chapter,
+.chapterWide {
+  @include container;
+  @include section-space;
+  scroll-margin-block-start: calc(var(--header-height, 5rem) + var(--space-64));
+  display: grid;
+  gap: var(--space-32) var(--layout-gap-md);
+}
+
+.chapter {
+  // Full-width rule above every chapter (the head sits in the label column).
+  &::before {
+    content: '';
+    grid-column: 1 / -1;
+    margin-block-end: calc(var(--space-16) - var(--space-32));
+    border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+  }
+
+  @include mq(md) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.chapterHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-12) var(--space-16);
+  padding-block-start: var(--space-16);
+  border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+  @include text(tagline);
+
+  .chapter & {
+    padding-block-start: 0;
+    border-block-start: 0;
+
+    @include mq(md) {
+      grid-column: 1 / span 3;
+    }
+  }
+}
+
+.count {
+  margin-inline-start: auto;
+  @include text(meta);
+  opacity: var(--opacity-muted);
+}
+
+// 01 Concept: a large lead, then body text in a narrower measure.
+.conceptBody {
+  display: grid;
+  gap: var(--space-32);
+
+  @include mq(md) {
+    grid-column: 5 / -1;
+  }
+}
+
+.brief {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 44ch;
+  padding-block-end: var(--space-24);
+  border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+}
+
+.lead {
+  max-width: 30ch;
+  @include text(heading-2);
+  font-weight: var(--font-weight-light);
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+
+.leadSmall {
+  @include text(body);
+  font-size: var(--font-size-300);
+  line-height: var(--font-line-height-snug, 1.35);
+  letter-spacing: 0;
+}
+
+.body {
+  max-width: 52ch;
+  @include text(body);
+  opacity: 0.8;
+
+  .conceptBody & {
+    @include mq(md) {
+      margin-inline-start: 33%;
+    }
+  }
+}
+
+// 04 Drawings: thinking beside two drawing sheets.
+.thinking {
+  display: grid;
+  align-content: start;
+  gap: var(--space-20);
+  max-width: 40ch;
+
+  @include mq(md) {
+    grid-column: 5 / span 5;
+  }
+}
+
+.subhead {
+  @include text(meta);
+  margin-block-end: var(--space-4);
+}
+
+.drawings {
+  display: grid;
+  gap: var(--space-32) var(--layout-gap-md);
+
+  @include mq(md) {
+    grid-column: 8 / -1;
+  }
+
+  @include mq(lg) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.drawing {
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+}
+
+// A paper-like sheet so line drawings read as drawings, not screenshots.
+.sheet {
+  padding: var(--space-16);
+  background-color: var(--color-bg-placeholder);
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+  }
+}
+
+.figcaption {
+  display: flex;
+  gap: var(--space-16);
+  @include text(caption);
+  text-transform: none;
+  letter-spacing: 0.02em;
+
+  span {
+    flex: none;
+    @include text(meta);
+  }
+}
+
+// 05 Details
+.details {
+  display: grid;
+  gap: var(--space-48) var(--layout-gap-md);
+
+  @include mq(md) {
+    grid-column: 5 / -1;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.materials {
+  border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+
+  li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    align-items: baseline;
+    padding-block: var(--space-16);
+    border-block-end: var(--border-width-hairline) solid var(--color-border-subtle);
+    @include text(body);
+  }
+}
+
+.materialNumber {
+  @include text(meta);
+  font-variant-numeric: tabular-nums;
+  opacity: var(--opacity-muted);
+}
+
+// ── Next project ─────────────────────────────────────────────
+// Label row, title with arrow, meta, then a wide, low image strip.
+.next {
+  @include container;
+  @include section-space(sm);
+}
+
+.nextLink {
+  display: grid;
+  gap: var(--space-12);
+  padding-block-start: var(--space-24);
+  border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+
+  @include hover {
+    .nextArrow {
+      transform: translateX(var(--space-12));
+    }
+
+    .nextImage img {
+      transform: scale(1.03);
+    }
+  }
+
+  &:focus-visible {
+    outline-offset: var(--space-8);
+  }
+}
+
+.nextLabel {
+  display: flex;
+  justify-content: space-between;
+  @include text(tagline);
+}
+
+.nextIndex {
+  @include text(meta);
+  font-variant-numeric: tabular-nums;
+  opacity: var(--opacity-muted);
+}
+
+.nextTitle {
+  justify-self: start;
+  @include text(heading-1);
+  text-wrap: balance;
+
+  svg {
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-inline-start: 0.2em;
+    vertical-align: 0;
+  }
+}
+
+.nextArrow {
+  transition: transform var(--duration-slow) var(--easing-standard);
+}
+
+.nextMeta {
+  @include text(meta);
+}
+
+.nextImage {
+  position: relative;
+  display: block;
+  margin-block-start: var(--space-16);
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  background-color: var(--color-bg-placeholder);
+
+  > * {
+    position: absolute;
+    inset: 0;
+  }
+
+  img {
+    transition: transform var(--duration-entrance) var(--easing-entrance);
+  }
+
+  @include mq(md) {
+    aspect-ratio: 4 / 1;
+  }
+}
+
+.nextSecondary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-block-start: var(--space-24);
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  @include text(nav);
+
+  span {
+    @include draw-underline;
+  }
+
+  @include hover {
+    span::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+}
+
+// ── Drawing sheets & material board ──────────────────────────
+.sheets {
+  display: grid;
+  gap: var(--space-48) var(--layout-gap-md);
+
+  @include mq(md) {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.board {
+  margin: 0;
+
+  @include mq(md) {
+    grid-column: 1 / -1;
+  }
+}
+
+@include reduced-motion {
+  .nextArrow,
+  .nextImage img,
+  .chaptersTitle {
+    transition: none;
+  }
+}

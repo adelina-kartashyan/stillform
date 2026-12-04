@@ -1,0 +1,322 @@
+---
+/**
+ * Single project — an editorial case study in numbered chapters.
+ *
+ *   Cover        crumb · title · summary · facts row · hero image
+ *   Chapter bar  sticky: project title + 01 Concept … 05 Details (active on scroll)
+ *   01 Concept   label column | lead paragraph + body
+ *   02 Images    asymmetric sequence, numbered figures, full-screen viewer
+ *   03 Built / drawn   photograph ↔ drawing slider (the studio's signature)
+ *   04 Drawings  design thinking | plan and section
+ *   05 Details   materials | technical information
+ *   Next         full-width page-turn to the next project (+ small previous link)
+ *   Contact band
+ *
+ * Reading order follows the client journey: see it, understand it, trust the
+ * detail, move on (or get in touch).
+ */
+import ContactInvite from '@components/ContactInvite/ContactInvite.astro';
+import Icon from '@components/Icon/Icon.astro';
+import Media from '@components/Media/Media.astro';
+import MetaList from '@components/MetaList/MetaList.astro';
+import ProjectCompare from '@components/ProjectCompare/ProjectCompare.astro';
+import ProjectGallery from '@components/ProjectGallery/ProjectGallery.astro';
+import { images, alts, focus, placeholders } from '@data/images';
+import type { Project } from '@data/projects';
+import { categoryLabel } from '@data/site';
+import styles from './Project.module.scss';
+
+interface Props {
+  project: Project;
+  prev: Project;
+  next: Project;
+  number: number;
+  total: number;
+}
+const { project, prev, next, number, total } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+const headline = [
+  { label: 'Type', value: project.type },
+  { label: 'Location', value: `${project.city}, ${project.country}` },
+  { label: 'Year', value: String(project.year) },
+  ...project.facts.filter((f) => ['Area', 'Status'].includes(f.label)),
+];
+
+const compare =
+  project.compare ??
+  (project.coverScheme ? { photo: project.cover, drawing: project.coverScheme, focus: project.coverFocus } : undefined);
+
+// Gallery: an even grid. Real photographs in their own order; with none yet,
+// three labelled "image to come" frames show the viewpoints the page expects.
+const real = project.gallery.filter((g) => !placeholders.has(g.image));
+let figure = 0;
+const gallery = real.length
+  ? real.map((r) => ({ image: r.image, caption: r.caption, layout: r.layout === 'full' || r.layout === 'third' ? r.layout : ('large' as const), figure: ++figure }))
+  : ([
+      { placeholder: 'Approach', layout: 'full' },
+      { placeholder: 'Interior', layout: 'large' },
+      { placeholder: 'Detail', layout: 'large' },
+    ] as const).map((v) => ({ ...v, figure: ++figure }));
+const realCount = real.length;
+const hasGallery = true;
+
+const chapters = [
+  { id: 'concept', label: 'Concept' },
+  ...(hasGallery ? [{ id: 'images', label: 'Images' }] : []),
+  ...(compare ? [{ id: 'built-drawn', label: 'Built / drawn' }] : []),
+  { id: 'drawings', label: 'Drawings' },
+  { id: 'details', label: 'Details' },
+].map((c, i) => ({ ...c, number: pad(i + 1) }));
+const chapter = (id: string) => chapters.find((c) => c.id === id)!;
+
+
+const compareFigure = compare ? ++figure : 0;
+const sheets = project.sheets ?? [];
+const drawingFigures = (sheets.length ? sheets : project.drawings).map(() => ++figure);
+---
+
+<article data-project>
+  <!-- ── Cover ─────────────────────────────────────────────── -->
+  <header class={styles.cover}>
+    <p class={styles.crumb}>
+      <a href="/work">Work</a>
+      <span aria-hidden="true">/</span>
+      <a href={`/work?category=${project.category}`}>{categoryLabel(project.category)}</a>
+      <span class={styles.index}>{pad(number)} / {pad(total)}</span>
+    </p>
+    <h1 class={styles.title} data-reveal>{project.title}</h1>
+    <p class={styles.summary} data-reveal style="--reveal-index: 1">{project.summary}</p>
+    <MetaList items={headline} variant="row" class={styles.meta} />
+  </header>
+
+  <div class={styles.heroImage}>
+    <Media
+      src={images[project.hero]}
+      focus={project.heroFocus ?? focus[project.hero]}
+      alt={alts[project.hero]}
+      eager
+      reveal={false}
+      sizes="(min-width: 1920px) 1776px, 100vw"
+      transitionName={`project-${project.slug}`}
+    />
+  </div>
+
+  <!-- ── Chapter bar ───────────────────────────────────────── -->
+  <nav class={styles.chapters} aria-label="Project chapters" data-chapters>
+    <div class={styles.chaptersInner}>
+      <p class={styles.chaptersTitle} aria-hidden="true">{project.title}</p>
+      <ol class={styles.chapterList} role="list">
+        {
+          chapters.map((c) => (
+            <li>
+              <a href={`#${c.id}`} class={styles.chapterLink} data-chapter-link={c.id}>
+                <span class={styles.chapterNumber}>{c.number}</span>
+                {c.label}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </nav>
+
+  <!-- ── 01 Concept ────────────────────────────────────────── -->
+  <section class={styles.chapter} id="concept" aria-labelledby="concept-title" data-chapter>
+    <h2 id="concept-title" class={styles.chapterHead}>
+      <span class={styles.chapterNumber}>{chapter('concept').number}</span>Concept
+    </h2>
+    <div class={styles.conceptBody}>
+      <div class={styles.brief} data-reveal>
+        <h3 class={styles.subhead}>The brief</h3>
+        <p class={styles.leadSmall}>{project.brief}</p>
+      </div>
+      <p class={styles.lead} data-reveal>{project.concept[0]}</p>
+      {project.concept.slice(1).map((p) => <p class={styles.body} data-reveal>{p}</p>)}
+    </div>
+  </section>
+
+  <!-- ── Images ─────────────────────────────────────────────── -->
+  {hasGallery && (
+  <section class={styles.chapterWide} id="images" aria-labelledby="images-title" data-chapter>
+    <h2 id="images-title" class={styles.chapterHead}>
+      <span class={styles.chapterNumber}>{chapter('images').number}</span>Images
+      <span class={styles.count}>{realCount ? `${pad(realCount)} images · select to enlarge` : 'Images to come'}</span>
+    </h2>
+    <ProjectGallery items={gallery} title={project.title} />
+  </section>
+  )}
+
+  <!-- ── 03 Built / drawn ──────────────────────────────────── -->
+  {
+    compare && (
+      <section class={styles.chapterWide} id="built-drawn" aria-labelledby="built-drawn-title" data-chapter>
+        <h2 id="built-drawn-title" class={styles.chapterHead}>
+          <span class={styles.chapterNumber}>{chapter('built-drawn').number}</span>Built / drawn
+          <span class={styles.count}>Fig. {pad(compareFigure)} · drag to compare</span>
+        </h2>
+        <ProjectCompare {...compare} caption={compare.caption ?? 'Every project is drawn before it is built.'} title={project.title} />
+      </section>
+    )
+  }
+
+  <!-- ── 04 Drawings ───────────────────────────────────────── -->
+  <section class={styles.chapter} id="drawings" aria-labelledby="drawings-title" data-chapter>
+    <h2 id="drawings-title" class={styles.chapterHead}>
+      <span class={styles.chapterNumber}>{chapter('drawings').number}</span>Drawings
+    </h2>
+    <div class={styles.thinking}>
+      <h3 class={styles.subhead}>Design thinking</h3>
+      {project.thinking.map((p, i) => <p class={i === 0 ? styles.leadSmall : styles.body} data-reveal>{p}</p>)}
+    </div>
+    {
+      sheets.length ? (
+        <div class={styles.sheets}>
+          {sheets.map((sh, i) => (
+            <figure class={styles.drawing} data-reveal style={`--reveal-index: ${i}`}>
+              <Media src={images[sh.image]} alt={alts[sh.image]} ratio="3 / 2" sizes="(min-width: 900px) 50vw, 100vw" reveal={false} />
+              <figcaption class={styles.figcaption}>
+                <span>Fig. {pad(drawingFigures[i])}</span>
+                {sh.caption}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : (
+        <div class={styles.drawings}>
+          {project.drawings.map((d, i) => (
+            <figure class={styles.drawing} data-reveal style={`--reveal-index: ${i}`}>
+              <div class={styles.sheet}>
+                <img src={`/drawings/${d.kind}.svg`} alt={`${d.caption}, ${project.title}`} width="800" height="560" loading="lazy" />
+              </div>
+              <figcaption class={styles.figcaption}>
+                <span>Fig. {pad(drawingFigures[i])}</span>
+                {d.caption}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <!-- ── 05 Details ────────────────────────────────────────── -->
+  <section class={styles.chapter} id="details" aria-labelledby="details-title" data-chapter>
+    <h2 id="details-title" class={styles.chapterHead}>
+      <span class={styles.chapterNumber}>{chapter('details').number}</span>Details
+    </h2>
+    {
+      project.materialBoard && (
+        <figure class={styles.board}>
+          <Media src={images[project.materialBoard]} alt={alts[project.materialBoard]} ratio={`${images[project.materialBoard].width} / ${images[project.materialBoard].height}`} sizes="(min-width: 900px) 66vw, 100vw" reveal={false} />
+        </figure>
+      )
+    }
+    <div class={styles.details}>
+      <div>
+        <h3 class={styles.subhead}>Materials</h3>
+        <ol class={styles.materials} role="list">
+          {
+            project.materials.map((m, i) => (
+              <li>
+                <span class={styles.materialNumber}>{pad(i + 1)}</span>
+                {m}
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div>
+        <h3 class={styles.subhead}>Technical information</h3>
+        <MetaList items={[{ label: 'Type', value: project.type }, ...project.facts]} variant="table" />
+      </div>
+    </div>
+  </section>
+</article>
+
+<!-- ── Next project ─────────────────────────────────────────── -->
+<nav class={styles.next} aria-label="More projects">
+  <a href={`/work/${next.slug}`} class={styles.nextLink} rel="next">
+    <span class={styles.nextLabel}>
+      Next project <span class={styles.nextIndex}>{pad(number === total ? 1 : number + 1)} / {pad(total)}</span>
+    </span>
+    <span class={styles.nextTitle}>
+      {next.title}&nbsp;<Icon name="arrow-right" class={styles.nextArrow} />
+    </span>
+    <span class={styles.nextMeta}>
+      {next.type} · {next.city}, {next.country} · {next.year}
+    </span>
+    <span class={styles.nextImage}>
+      <Media src={images[next.cover]} alt="" focus={next.coverFocus} sizes="(min-width: 1920px) 1776px, 100vw" reveal={false} />
+    </span>
+  </a>
+  <div class={styles.nextSecondary}>
+    <a href={`/work/${prev.slug}`} class={styles.textLink} rel="prev">
+      <Icon name="arrow-left" />
+      <span>Previous: {prev.title}</span>
+    </a>
+    <a href="/work" class={styles.textLink}>
+      <span>All projects</span>
+    </a>
+  </div>
+</nav>
+
+<ContactInvite
+  text={`Planning a ${project.type.toLowerCase()}? We would be glad to hear about it.`}
+  selected={project.category}
+/>
+
+<script>
+  import { onPageLoad } from '@lib/motion';
+
+  // Chapter bar: shows once the cover has scrolled away; marks the chapter in view.
+  onPageLoad(() => {
+    const bar = document.querySelector<HTMLElement>('[data-chapters]');
+    const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
+    if (!bar || !chapters.length) return;
+    const links = new Map(
+      [...bar.querySelectorAll<HTMLAnchorElement>('[data-chapter-link]')].map((a) => [a.dataset.chapterLink, a])
+    );
+
+    const header = document.querySelector<HTMLElement>('header');
+    const setHeader = () => document.documentElement.style.setProperty('--header-height', `${header?.offsetHeight ?? 0}px`);
+    setHeader();
+    const update = () => {
+      setHeader();
+      const line = window.innerHeight * 0.35;
+      let current: string | undefined;
+      for (const c of chapters) if (c.getBoundingClientRect().top <= line) current = c.id;
+      links.forEach((a, id) => {
+        if (id === current) {
+          if (!a.hasAttribute('aria-current')) {
+            // Narrow screens: slide the bar so the active chapter stays visible.
+            const list = a.closest('ol');
+            if (list && list.scrollWidth > list.clientWidth)
+              list.scrollTo({ left: a.parentElement!.offsetLeft - list.offsetLeft - 16, behavior: 'smooth' });
+          }
+          a.setAttribute('aria-current', 'location');
+        } else a.removeAttribute('aria-current');
+      });
+      bar.toggleAttribute('data-stuck', bar.getBoundingClientRect().top <= (header?.offsetHeight ?? 0) + 1);
+    };
+    let raf = 0;
+    const onScroll = () => {
+      if (!raf)
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          update();
+        });
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+      },
+      { once: true }
+    );
+  });
+</script>

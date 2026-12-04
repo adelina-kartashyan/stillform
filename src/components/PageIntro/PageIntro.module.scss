@@ -1,0 +1,55 @@
+@use '../../styles/utilities/mixins' as *;
+
+// Figma: label at y240, heading at y300 (header ends ~y98); lead column starts at 57.5% of the frame.
+.intro {
+  @include container;
+  display: grid;
+  gap: var(--space-24) var(--layout-gap-md);
+  @include section-space; // page top below the header
+
+  @include mq(md) {
+    grid-template-columns: 7fr 5fr;
+    align-items: start;
+  }
+}
+
+.label {
+  grid-column: 1 / -1;
+  margin-block-end: calc(var(--space-24) * -1 + var(--space-12));
+}
+
+.title {
+  @include text(display);
+}
+
+.break {
+  display: none;
+
+  @include mq(md) {
+    display: inline;
+  }
+}
+
+.aside {
+  display: grid;
+  gap: var(--space-16);
+  max-width: var(--layout-measure);
+
+  @include mq(md) {
+    padding-block-start: var(--space-8);
+  }
+}
+
+.rule {
+  @include rule(var(--space-40));
+}
+
+.lead {
+  @include text(lead);
+
+  // The Figma tracking (0.13em) is drawn for the 32px desktop size; at
+  // tablet and phone sizes it opens gaps between letters, so tighten it there.
+  @include mq-down(lg) {
+    letter-spacing: 0.01em;
+  }
+}

@@ -1,0 +1,133 @@
+@use '../../styles/utilities/mixins' as *;
+
+.layout {
+  @include container;
+  @include section-space;
+  display: grid;
+  gap: var(--space-section-md) var(--layout-gap-lg);
+
+  @include mq(lg) {
+    grid-template-columns: 8fr 4fr;
+    align-items: start;
+  }
+}
+
+.form {
+  display: grid;
+  gap: var(--space-48);
+}
+
+.row {
+  display: grid;
+  gap: var(--space-48) var(--layout-gap-md);
+  // Top-align so a hint under one field doesn't push its input out of line.
+  align-items: start;
+
+  @include mq(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  @include text(body);
+  cursor: pointer;
+
+  input {
+    flex-shrink: 0;
+    width: var(--space-20);
+    height: var(--space-20);
+    margin-block-start: var(--space-4);
+    accent-color: var(--color-bg-inverse);
+  }
+}
+
+.consentError {
+  margin-block-start: calc(var(--space-40) * -1);
+  @include text(meta);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16) var(--space-40);
+  padding-block-start: var(--space-24);
+  border-block-start: var(--border-width-regular) solid var(--color-border-subtle);
+}
+
+.status {
+  @include text(meta);
+}
+
+// ── Aside ────────────────────────────────────────────────────
+.aside {
+  display: grid;
+  gap: var(--space-48);
+
+  @include mq(lg) {
+    position: sticky;
+    top: var(--space-48);
+  }
+}
+
+.group {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-8);
+  padding-block-start: var(--space-16);
+  border-block-start: var(--border-width-hairline) solid var(--color-border-strong);
+}
+
+.link {
+  @include text(footer);
+  @include draw-underline;
+}
+
+.address {
+  display: grid;
+  font-style: normal;
+  @include text(body);
+}
+
+.socials {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.social {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  @include text(footer);
+
+  span {
+    @include draw-underline;
+  }
+}
+
+// "What happens next": three short numbered steps.
+.next {
+  display: grid;
+  gap: var(--space-8);
+  counter-reset: step;
+  @include text(body);
+
+  li {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    counter-increment: step;
+
+    &::before {
+      content: counter(step, decimal-leading-zero);
+      @include text(meta);
+      opacity: var(--opacity-muted);
+    }
+  }
+}
